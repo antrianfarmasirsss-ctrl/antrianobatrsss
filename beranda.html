@@ -18,6 +18,7 @@
       display: flex;
       flex-direction: column;
     }
+    .hidden { display: none !important; }
 
     /* HEADER */
     .portal-header {
@@ -27,6 +28,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 10px;
       box-shadow: 0 2px 6px rgba(0, 0, 0, 0.14);
       flex-shrink: 0;
     }
@@ -34,6 +36,8 @@
       display: flex;
       align-items: center;
       gap: 12px;
+      cursor: pointer;
+      user-select: none;
     }
     .brand-icon {
       width: 44px;
@@ -62,10 +66,16 @@
       margin-top: 2px;
       font-weight: 500;
     }
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+      margin-left: auto;
+    }
     .header-clock {
       text-align: right;
       flex-shrink: 0;
-      margin-left: 12px;
     }
     .clock-time {
       font-size: 16px;
@@ -78,6 +88,48 @@
       color: #a7f3d0;
       margin-top: 2px;
     }
+    .mode-badge {
+      font-size: 10px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background-color: #065f46;
+      color: #d1fae5;
+      border: 1px solid #34d399;
+      white-space: nowrap;
+    }
+    .mode-badge.staff {
+      background-color: #fbbf24;
+      color: #0f172a;
+      border-color: #f59e0b;
+    }
+
+    /* BAR STATUS PETUGAS DI BERANDA */
+    .staff-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background-color: #fef3c7;
+      color: #78350f;
+      border: 1.5px solid #f59e0b;
+      border-radius: 14px;
+      padding: 10px 14px;
+      margin-bottom: 16px;
+      font-size: 13px;
+      font-weight: 800;
+    }
+    .btn-staff-logout {
+      background-color: #e11d48;
+      color: #ffffff;
+      border: none;
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .btn-staff-logout:active { transform: scale(0.96); }
 
     /* MAIN CONTAINER */
     .portal-main {
@@ -106,7 +158,7 @@
       color: #64748b;
     }
 
-    /* GRID 4 KOTAK MENU */
+    /* GRID KOTAK MENU */
     .menu-grid {
       display: grid;
       grid-template-columns: 1fr;
@@ -353,7 +405,7 @@
       flex-shrink: 0;
     }
 
-    /* MODAL INFO MODUL BELUM AKTIF (UNTUK KOTAK 2 & 4 SEMENTARA) */
+    /* MODAL */
     .modal-overlay {
       position: fixed;
       inset: 0;
@@ -364,7 +416,6 @@
       padding: 16px;
       z-index: 50;
     }
-    .modal-overlay.hidden { display: none; }
     .modal-box {
       background-color: #ffffff;
       border-radius: 16px;
@@ -389,13 +440,35 @@
       cursor: pointer;
     }
 
-    /* RESPONSIF TABLET & KOMPUTER (>= 640px) -> GRID 2x2 */
+    .login-card {
+      background-color: #ffffff;
+      border-radius: 16px;
+      width: 100%;
+      max-width: 330px;
+      padding: 20px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.25);
+      border: 1px solid #e2e8f0;
+      text-align: left;
+    }
+    .login-title { margin: 0; font-size: 16px; font-weight: 800; color: #064e3b; text-align: center; }
+    .login-sub { margin: 4px 0 14px 0; font-size: 12px; color: #64748b; text-align: center; }
+    .form-group { margin-bottom: 12px; }
+    .form-label { display: block; font-size: 12px; font-weight: 700; color: #334155; margin-bottom: 4px; }
+    .form-input { width: 100%; border: 1px solid #cbd5e1; border-radius: 8px; padding: 8px 12px; font-size: 14px; font-family: inherit; outline: none; }
+    .form-input:focus { border-color: #059669; }
+    .login-err { font-size: 12px; font-weight: 600; color: #e11d48; text-align: center; margin: 0 0 10px 0; }
+    .modal-actions { display: flex; gap: 8px; margin-top: 8px; }
+    .btn-modal-cancel { flex: 1; background-color: #e2e8f0; color: #334155; font-weight: 700; font-size: 12px; padding: 10px; border: none; border-radius: 8px; cursor: pointer; }
+    .btn-modal-ok { flex: 1; background-color: #065f46; color: #ffffff; font-weight: 700; font-size: 12px; padding: 10px; border: none; border-radius: 8px; cursor: pointer; }
+
+    /* RESPONSIF TABLET & KOMPUTER (>= 640px) */
     @media (min-width: 640px) {
       .portal-header { padding: 16px 28px; }
       .header-title { font-size: 20px; }
       .header-sub { font-size: 13px; }
       .clock-time { font-size: 22px; }
       .clock-date { font-size: 12px; }
+      .mode-badge { font-size: 11px; }
       .welcome-title { font-size: 24px; }
       .welcome-desc { font-size: 14px; }
       .menu-grid {
@@ -438,18 +511,21 @@
 </head>
 <body>
 
-  <!-- HEADER -->
+  <!-- HEADER (KETUK 5X UNTUK LOGIN PETUGAS BERANDA) -->
   <header class="portal-header">
-    <div class="header-brand">
+    <div id="berandaHeaderTrigger" class="header-brand" title="Ketuk 5x untuk mode petugas">
       <div class="brand-icon">🏥</div>
       <div>
         <h1 class="header-title">Farmasi RSUD Sultan Suriansyah Banjarmasin</h1>
         <div class="header-sub">Depo Central Farmasi • Portal Layanan Terpadu</div>
       </div>
     </div>
-    <div class="header-clock">
-      <div id="clockTime" class="clock-time">--:--:--</div>
-      <div id="clockDate" class="clock-date">Memuat tanggal...</div>
+    <div class="header-right">
+      <div class="header-clock">
+        <div id="clockTime" class="clock-time">--:--:--</div>
+        <div id="clockDate" class="clock-date">Memuat tanggal...</div>
+      </div>
+      <span id="berandaModeBadge" class="mode-badge">PASIEN</span>
     </div>
   </header>
 
@@ -460,7 +536,13 @@
       <p class="welcome-desc">Silakan pilih menu layanan di bawah ini</p>
     </div>
 
-    <!-- GRID 4 KOTAK -->
+    <!-- BAR STATUS MODE PETUGAS BERANDA -->
+    <div id="berandaStaffBar" class="staff-only hidden staff-bar">
+      <span>Mode Petugas Beranda Aktif</span>
+      <button type="button" onclick="logoutBerandaStaff()" class="btn-staff-logout">Keluar</button>
+    </div>
+
+    <!-- GRID KOTAK MENU -->
     <div class="menu-grid">
       <!-- KOTAK 1: ANTRIAN FARMASI (TERHUBUNG KE PROYEK 1 index.html) -->
       <a href="index.html" class="menu-card card-antrian">
@@ -468,7 +550,7 @@
         <div class="card-body">
           <span class="card-badge">Layanan Utama</span>
           <h3 class="card-title">ANTRIAN FARMASI</h3>
-          <p class="card-desc">Pantau & panggil nomor antrean obat (Umum, BPJS, Prioritas, Racikan)</p>
+          <p class="card-desc">Pantau &amp; panggil nomor antrean obat (Umum, BPJS, Prioritas, Racikan)</p>
         </div>
         <span class="card-arrow">➔</span>
       </a>
@@ -484,13 +566,13 @@
         <span class="card-arrow">➔</span>
       </button>
 
-      <!-- KOTAK 3: REKAPITULASI PELAYANAN RESEP (TERHUBUNG KE rekap.html) -->
-      <a href="rekap.html" class="menu-card card-rekap">
+      <!-- KOTAK 3: REKAPITULASI PELAYANAN RESEP (HANYA TAMPIL DI MODE PETUGAS BERANDA) -->
+      <a id="cardRekapResep" href="rekap.html" class="menu-card card-rekap staff-only hidden">
         <div class="card-icon-box">📊</div>
         <div class="card-body">
-          <span class="card-badge">Laporan & Statistik</span>
+          <span class="card-badge">Laporan &amp; Statistik</span>
           <h3 class="card-title">REKAPITULASI PELAYANAN RESEP</h3>
-          <p class="card-desc">Ringkasan harian & bulanan resep A, B, C, Racikan, dan Tidak Dapat Obat</p>
+          <p class="card-desc">Ringkasan harian &amp; bulanan resep A, B, C, Racikan, dan Tidak Dapat Obat</p>
         </div>
         <span class="card-arrow">➔</span>
       </a>
@@ -538,7 +620,30 @@
     Melayani dengan Ramah, Cepat, dan Aman • Depo Central Farmasi RSUD Sultan Suriansyah Banjarmasin
   </footer>
 
-  <!-- MODAL PEMBERITAHUAN MODUL DALAM TAHAP PERSIAPAN -->
+  <!-- MODAL LOGIN PETUGAS BERANDA -->
+  <div id="berandaLoginModal" class="modal-overlay hidden">
+    <div class="login-card" onclick="event.stopPropagation()">
+      <h3 class="login-title">Login Petugas Beranda</h3>
+      <p class="login-sub">Akses Menu Rekapitulasi Pelayanan Resep</p>
+      <form onsubmit="submitBerandaLogin(event)">
+        <div class="form-group">
+          <label class="form-label">Username</label>
+          <input id="berandaLoginUser" type="text" required autocomplete="off" class="form-input" placeholder="Masukkan username" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Password</label>
+          <input id="berandaLoginPass" type="password" required class="form-input" placeholder="Masukkan password" />
+        </div>
+        <p id="berandaLoginErr" class="hidden login-err">Username atau password salah!</p>
+        <div class="modal-actions">
+          <button type="button" onclick="closeBerandaLoginModal()" class="btn-modal-cancel">Batal</button>
+          <button type="submit" class="btn-modal-ok">Masuk</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL PEMBERITAHUAN MODUL BELUM AKTIF -->
   <div id="infoModal" class="modal-overlay hidden" onclick="closeComingSoon(event)">
     <div class="modal-box" onclick="event.stopPropagation()">
       <div class="modal-icon">🛠️</div>
@@ -552,6 +657,76 @@
     const BASE_DB_URL = "https://antrianobatfarmasirsss-default-rtdb.asia-southeast1.firebasedatabase.app/depo_central_farmasi";
     const QUEUE_STATE_URL = BASE_DB_URL + "/queue_state.json";
     const REKAP_BASE_URL = BASE_DB_URL + "/rekap_resep";
+
+    const BERANDA_STAFF_KEY = "rsss_beranda_staff";
+    const BERANDA_STAFF_USER = "Farmasi";
+    const BERANDA_STAFF_PASS = "123321";
+
+    let isBerandaStaff = localStorage.getItem(BERANDA_STAFF_KEY) === "true";
+    let berandaTapCount = 0;
+    let berandaTapTimer = null;
+
+    function renderBerandaStaffUI() {
+      document.querySelectorAll(".staff-only").forEach(function(el) {
+        el.classList.toggle("hidden", !isBerandaStaff);
+      });
+      const badge = document.getElementById("berandaModeBadge");
+      if (isBerandaStaff) {
+        badge.textContent = "PETUGAS";
+        badge.className = "mode-badge staff";
+      } else {
+        badge.textContent = "PASIEN";
+        badge.className = "mode-badge";
+      }
+    }
+
+    function openBerandaLoginModal() {
+      document.getElementById("berandaLoginErr").classList.add("hidden");
+      document.getElementById("berandaLoginUser").value = "";
+      document.getElementById("berandaLoginPass").value = "";
+      document.getElementById("berandaLoginModal").classList.remove("hidden");
+      setTimeout(function() {
+        document.getElementById("berandaLoginUser").focus();
+      }, 50);
+    }
+
+    function closeBerandaLoginModal() {
+      document.getElementById("berandaLoginModal").classList.add("hidden");
+    }
+
+    function submitBerandaLogin(e) {
+      e.preventDefault();
+      const u = document.getElementById("berandaLoginUser").value.trim();
+      const p = document.getElementById("berandaLoginPass").value.trim();
+      if (u === BERANDA_STAFF_USER && p === BERANDA_STAFF_PASS) {
+        isBerandaStaff = true;
+        localStorage.setItem(BERANDA_STAFF_KEY, "true");
+        closeBerandaLoginModal();
+        renderBerandaStaffUI();
+      } else {
+        document.getElementById("berandaLoginErr").classList.remove("hidden");
+      }
+    }
+
+    function logoutBerandaStaff() {
+      isBerandaStaff = false;
+      localStorage.removeItem(BERANDA_STAFF_KEY);
+      renderBerandaStaffUI();
+    }
+
+    document.getElementById("berandaHeaderTrigger").addEventListener("click", function() {
+      if (isBerandaStaff) return;
+      berandaTapCount++;
+      clearTimeout(berandaTapTimer);
+      if (berandaTapCount >= 5) {
+        berandaTapCount = 0;
+        openBerandaLoginModal();
+      } else {
+        berandaTapTimer = setTimeout(function() {
+          berandaTapCount = 0;
+        }, 2000);
+      }
+    });
 
     function getWitaDateKey(dateObj) {
       const parts = new Intl.DateTimeFormat("en-CA", {
@@ -653,14 +828,12 @@
       try {
         let combined = [];
 
-        // Ambil dari riwayat rekap_resep/{tanggal}.json
         const rekapRes = await fetch(REKAP_BASE_URL + "/" + encodeURIComponent(targetDate) + ".json?t=" + Date.now());
         if (rekapRes.ok) {
           const rekapData = await rekapRes.json();
           combined = combined.concat(extractTokensFromRecord(rekapData));
         }
 
-        // Jika tanggal yang dipilih adalah hari ini, gabungkan juga dengan data live queue_state.json
         if (targetDate === todayKey) {
           const liveRes = await fetch(QUEUE_STATE_URL + "?t=" + Date.now());
           if (liveRes.ok) {
@@ -693,7 +866,7 @@
       loadTidakDapatByDate(dateInput.value);
     });
 
-    // Muat awal dan perbarui otomatis setiap 5 detik jika sedang melihat tanggal hari ini
+    renderBerandaStaffUI();
     loadTidakDapatByDate(dateInput.value);
     setInterval(function() {
       const currentToday = getWitaDateKey();
