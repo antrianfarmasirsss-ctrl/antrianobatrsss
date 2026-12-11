@@ -854,10 +854,17 @@
 
     function buildWaMessageText(params) {
       return [
-        "Halo " + params.nama + ",",
-        "Informasi dari Depo Central Farmasi RSUD Sultan Suriansyah Banjarmasin:",
-        "Resep dengan No. Antrian " + params.noAntrian + " (Asal Poli: " + params.poli + ") tercatat TIDAK DAPAT OBAT, sehingga Anda tidak perlu kembali ke RS untuk pengambilan obat tersebut.",
-        "Terima kasih atas pengertiannya."
+        "Assalamualaikum",
+        "Selamat pagi/siang",
+        "Kami dari depo sentral farmasi RSUD Sultan Suriansyah ingin menyampaikan terkait ",
+        "",
+        "Nama : " + params.nama,
+        "No antrian : " + params.noAntrian,
+        "Poli  : " + params.poli,
+        "",
+        "kami menginfokan bahwa identitas diatas tidak mendapatkan resep obat dari poli yg bersangkutan. Bila ada hal yg perlu d tanyakan bisa membalas pesan ini",
+        "",
+        "Terimakasih"
       ].join("\n");
     }
 
