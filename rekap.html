@@ -575,11 +575,11 @@
       </div>
     </section>
 
-    <!-- TABEL RINCIAN KONFIRMASI WA PASIEN TIDAK DAPAT OBAT (KHUSUS MODE PETUGAS) -->
-    <section id="staffWaDetailSection" class="hidden table-card">
+    <!-- TABEL RINCIAN KONFIRMASI WA PASIEN TIDAK DAPAT OBAT -->
+    <section id="staffWaDetailSection" class="table-card">
       <div class="table-header-bar">
         <h3 class="table-title">Rincian Konfirmasi WA Pasien Tidak Dapat Obat</h3>
-        <span class="staff-hint">Khusus Mode Petugas • Geser tabel ke samping jika perlu</span>
+        <span class="staff-hint">Rekap Tindak Lanjut WA • Geser tabel ke samping jika perlu</span>
       </div>
       <div class="table-responsive">
         <table class="wa-detail-table">
@@ -596,7 +596,7 @@
           </thead>
           <tbody id="waConfirmTableBody">
             <tr>
-              <td colspan="7" style="text-align:center; padding:20px; color:#94a3b8;">Belum ada data konfirmasi WA pada periode ini</td>
+              <td colspan="7" style="text-align:center; padding:20px; color:#94a3b8;">Memuat data konfirmasi WA...</td>
             </tr>
           </tbody>
         </table>
@@ -686,7 +686,7 @@
         year: "numeric",
         month: "2-digit",
         day: "2-digit"
-      }).format(now); // YYYY-MM-DD
+      }).format(now);
     }
 
     function initDefaultDates() {
@@ -723,7 +723,6 @@
       document.getElementById("btnLogoutStaff").classList.toggle("hidden", !isStaff);
       document.getElementById("btnManualInput").classList.toggle("hidden", !isStaff);
       document.getElementById("staffModeHint").classList.toggle("hidden", !isStaff);
-      document.getElementById("staffWaDetailSection").classList.toggle("hidden", !isStaff);
       document.querySelectorAll(".staff-col").forEach(el => {
         el.classList.toggle("hidden", !isStaff);
       });
@@ -776,7 +775,6 @@
         rekapMap = (dataRekap && typeof dataRekap === "object") ? dataRekap : {};
         waConfMap = (dataWa && typeof dataWa === "object") ? dataWa : {};
 
-        // Sinkronisasi otomatis dengan antrian aktif hari ini jika nilai antrian lebih tinggi
         const today = getWitaTodayStr();
         if (dataQueue) {
           const cur = rekapMap[today] || { A: 0, B: 0, C: 0, racikanList: [], tidakDapatList: [] };
@@ -806,7 +804,7 @@
         if (start && d < start) return false;
         if (end && d > end) return false;
         return true;
-      }).sort((a, b) => b.localeCompare(a)); // Terbaru di atas
+      }).sort((a, b) => b.localeCompare(a));
 
       filteredRows = dates.map(d => {
         const item = rekapMap[d] || {};
@@ -831,12 +829,6 @@
 
     function buildAndRenderWaConfirmations() {
       const tbody = document.getElementById("waConfirmTableBody");
-      if (!isStaff) {
-        filteredWaRows = [];
-        tbody.innerHTML = '';
-        return;
-      }
-
       const start = document.getElementById("startDate").value;
       const end = document.getElementById("endDate").value;
       const rows = [];
