@@ -386,6 +386,52 @@
     .tok-c { background-color: #fffbeb; color: #78350f; border-color: #f59e0b; }
     .tok-def { background-color: #f1f5f9; color: #1e293b; border-color: #94a3b8; }
 
+    /* TOMBOL & TANDA KHUSUS TIDAK DAPAT OBAT (MODE PETUGAS) */
+    .tidak-chip-wrap {
+      position: relative;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      margin: 4px 6px 3px 3px;
+      flex-shrink: 0;
+    }
+    .tidak-check-mini {
+      font-size: 10px;
+      font-weight: 900;
+      line-height: 1;
+      color: #047857;
+      background-color: #d1fae5;
+      border: 1px solid #059669;
+      border-radius: 999px;
+      padding: 1px 5px;
+      margin-bottom: 2px;
+    }
+    .tidak-token-btn {
+      position: relative;
+      padding-right: 18px !important;
+      margin: 0 !important;
+    }
+    .tidak-del-x {
+      position: absolute;
+      top: -5px;
+      right: -5px;
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      background-color: #e11d48;
+      color: #ffffff;
+      font-size: 9px;
+      font-weight: 900;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.25);
+    }
+    .tidak-del-x:hover {
+      background-color: #be123c;
+    }
+
     /* MODAL */
     .modal-overlay {
       position: fixed;
@@ -401,9 +447,9 @@
       background-color: #ffffff;
       border-radius: 16px;
       width: 100%;
-      max-width: 320px;
+      max-width: 340px;
       padding: 20px;
-      box-shadow: 0 10px 25px rgba(0,0,0,0.25);
+      box-shadow: 0 12px 30px rgba(0,0,0,0.3);
       border: 1px solid #e2e8f0;
     }
     .modal-title { margin: 0; font-size: 16px; font-weight: 800; color: #064e3b; text-align: center; }
@@ -415,6 +461,7 @@
     .modal-actions { display: flex; margin-top: 8px; }
     .btn-modal-cancel { flex: 1; background-color: #e2e8f0; color: #334155; font-weight: 700; font-size: 12px; padding: 10px; border-radius: 8px; margin-right: 8px; }
     .btn-modal-ok { flex: 1; background-color: #065f46; color: #ffffff; font-weight: 700; font-size: 12px; padding: 10px; border-radius: 8px; }
+    .btn-wa-save { flex: 1.4; background-color: #059669; color: #ffffff; font-weight: 800; font-size: 12px; padding: 10px; border-radius: 8px; }
     .qr-big-box { padding: 12px; background-color: #ffffff; border: 2px solid #065f46; border-radius: 12px; display: inline-flex; align-items: center; justify-content: center; }
     .qr-url-lbl { font-size: 12px; font-weight: 800; color: #064e3b; word-break: break-all; margin: 10px 0 12px 0; }
 
@@ -604,7 +651,7 @@
         </div>
       </div>
 
-      <!-- STATUS & TOMBOL MODE PETUGAS + LAYAR PENUH -->
+      <!-- STATUS & TOMBOL PETUGAS + LAYAR PENUH -->
       <div class="status-controls">
         <span id="connDot" class="conn-dot"></span>
         <span id="modeBadge" class="badge-mode">PASIEN</span>
@@ -701,6 +748,33 @@
     </section>
   </main>
 
+  <!-- MODAL KONFIRMASI WA PASIEN TIDAK DAPAT OBAT (MODE PETUGAS) -->
+  <div id="waConfirmModal" class="hidden modal-overlay">
+    <div class="modal-card">
+      <h3 class="modal-title">Konfirmasi WA Pasien Tidak Dapat Obat</h3>
+      <p id="waModalQueueLabel" class="modal-sub">No. Antrian: -</p>
+      <form onsubmit="submitWaConfirmation(event)">
+        <div class="form-group">
+          <label class="form-label">Nama Pasien</label>
+          <input id="waPatientName" type="text" required autocomplete="off" class="form-input" placeholder="Masukkan nama pasien" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Nomor Telepon (0823... atau 62823...)</label>
+          <input id="waPatientPhone" type="tel" required autocomplete="off" class="form-input" placeholder="Contoh: 082351234567" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Asal Poli</label>
+          <input id="waPatientPoli" type="text" required autocomplete="off" class="form-input" placeholder="Contoh: Poli Penyakit Dalam" />
+        </div>
+        <p id="waFormErr" class="hidden login-err"></p>
+        <div class="modal-actions">
+          <button type="button" onclick="closeWaConfirmModal()" class="btn-modal-cancel">Batal</button>
+          <button id="btnSubmitWaConfirm" type="submit" class="btn-wa-save">Simpan &amp; Kirim WA</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- MODAL LOGIN PETUGAS -->
   <div id="loginModal" class="hidden modal-overlay">
     <div class="modal-card">
@@ -742,6 +816,7 @@
   <script>
     const DB_URL = "https://antrianobatfarmasirsss-default-rtdb.asia-southeast1.firebasedatabase.app/depo_central_farmasi/queue_state.json";
     const REKAP_BASE_URL = "https://antrianobatfarmasirsss-default-rtdb.asia-southeast1.firebasedatabase.app/depo_central_farmasi/rekap_resep/";
+    const WA_CONF_BASE_URL = "https://antrianobatfarmasirsss-default-rtdb.asia-southeast1.firebasedatabase.app/depo_central_farmasi/konfirmasi_tidak_dapat_obat/";
     const VISITOR_STATS_URL = "https://antrianobatfarmasirsss-default-rtdb.asia-southeast1.firebasedatabase.app/depo_central_farmasi/visitor_stats.json";
     const PUBLIC_QR_URL = "https://tinyurl.com/antrianfarmasirsss";
 
@@ -755,11 +830,162 @@
     }
 
     let state = { activeDate: getWitaTodayKey(), A: 0, B: 0, C: 0, diracik: [], konfirmasi: [], tidakDapat: [] };
+    let waConfirmedTokens = {};
+    let activeWaQueueToken = "";
     let historyStack = { diracik: [], konfirmasi: [], tidakDapat: [] };
     let addedHistoryStack = { diracik: [], konfirmasi: [], tidakDapat: [] };
     let resetBackup = null;
     let isStaff = localStorage.getItem("rsss_farmasi_staff") === "true";
     let isRollingOverDate = false;
+
+    function sanitizeTokenKey(token) {
+      return String(token || "").trim().toUpperCase().replace(/[.#$/\[\]]/g, "_");
+    }
+
+    function normalizeWaPhone62(rawPhone) {
+      let digits = String(rawPhone || "").replace(/\D+/g, "");
+      if (digits.startsWith("0")) {
+        digits = "62" + digits.slice(1);
+      } else if (digits.startsWith("8")) {
+        digits = "62" + digits;
+      }
+      return digits;
+    }
+
+    function buildWaMessageText(params) {
+      return [
+        "Halo " + params.nama + ",",
+        "Informasi dari Depo Central Farmasi RSUD Sultan Suriansyah Banjarmasin:",
+        "Resep dengan No. Antrian " + params.noAntrian + " (Asal Poli: " + params.poli + ") tercatat TIDAK DAPAT OBAT, sehingga Anda tidak perlu kembali ke RS untuk pengambilan obat tersebut.",
+        "Terima kasih atas pengertiannya."
+      ].join("\n");
+    }
+
+    async function syncWaConfirmationsForDate(dateKey) {
+      if (!dateKey) return;
+      try {
+        const res = await fetch(WA_CONF_BASE_URL + dateKey + ".json?t=" + Date.now());
+        if (!res.ok) return;
+        const data = await res.json();
+        const map = {};
+        if (data && typeof data === "object") {
+          Object.keys(data).forEach(function(k) {
+            const entry = data[k];
+            if (entry && (entry.statusWa === "Terkirim" || entry.sentAt)) {
+              const qToken = String(entry.noAntrian || k).toUpperCase();
+              map[qToken] = entry;
+            }
+          });
+        }
+        const prevStr = JSON.stringify(waConfirmedTokens);
+        const nextStr = JSON.stringify(map);
+        waConfirmedTokens = map;
+        if (prevStr !== nextStr && isStaff) {
+          renderUI();
+        }
+      } catch (e) {}
+    }
+
+    async function openWaConfirmModal(token) {
+      if (!isStaff || !token) return;
+      await ensureTodayBeforeAction();
+      activeWaQueueToken = String(token).toUpperCase();
+      const todayKey = state.activeDate || getWitaTodayKey();
+      const safeKey = sanitizeTokenKey(activeWaQueueToken);
+
+      document.getElementById("waModalQueueLabel").textContent = "No. Antrian: " + activeWaQueueToken;
+      document.getElementById("waPatientName").value = "";
+      document.getElementById("waPatientPhone").value = "";
+      document.getElementById("waPatientPoli").value = "";
+      document.getElementById("waFormErr").classList.add("hidden");
+      document.getElementById("waFormErr").textContent = "";
+
+      const cached = waConfirmedTokens[activeWaQueueToken];
+      if (cached) {
+        document.getElementById("waPatientName").value = cached.namaPasien || "";
+        document.getElementById("waPatientPhone").value = cached.noTelp || "";
+        document.getElementById("waPatientPoli").value = cached.asalPoli || "";
+      }
+
+      try {
+        const res = await fetch(WA_CONF_BASE_URL + todayKey + "/" + safeKey + ".json?t=" + Date.now());
+        if (res.ok) {
+          const existing = await res.json();
+          if (existing && typeof existing === "object") {
+            if (existing.namaPasien) document.getElementById("waPatientName").value = existing.namaPasien;
+            if (existing.noTelp) document.getElementById("waPatientPhone").value = existing.noTelp;
+            if (existing.asalPoli) document.getElementById("waPatientPoli").value = existing.asalPoli;
+          }
+        }
+      } catch (e) {}
+
+      document.getElementById("waConfirmModal").classList.remove("hidden");
+      document.getElementById("waPatientName").focus();
+    }
+
+    function closeWaConfirmModal() {
+      activeWaQueueToken = "";
+      document.getElementById("waConfirmModal").classList.add("hidden");
+    }
+
+    async function submitWaConfirmation(e) {
+      e.preventDefault();
+      if (!isStaff || !activeWaQueueToken) return;
+
+      const errEl = document.getElementById("waFormErr");
+      const btnSubmit = document.getElementById("btnSubmitWaConfirm");
+      const namaPasien = document.getElementById("waPatientName").value.trim();
+      const rawPhone = document.getElementById("waPatientPhone").value.trim();
+      const asalPoli = document.getElementById("waPatientPoli").value.trim();
+      const phone62 = normalizeWaPhone62(rawPhone);
+
+      if (!namaPasien || !asalPoli || !/^628\d{6,13}$/.test(phone62)) {
+        errEl.textContent = "Lengkapi Nama, Asal Poli, dan No. Telp valid (0823... atau 62823...).";
+        errEl.classList.remove("hidden");
+        return;
+      }
+
+      errEl.classList.add("hidden");
+      btnSubmit.disabled = true;
+
+      const queueToken = activeWaQueueToken;
+      const dateKey = state.activeDate || getWitaTodayKey();
+      const safeKey = sanitizeTokenKey(queueToken);
+      const nowIso = new Date().toISOString();
+
+      const recordData = {
+        tanggal: dateKey,
+        noAntrian: queueToken,
+        namaPasien: namaPasien,
+        noTelp: phone62,
+        asalPoli: asalPoli,
+        statusWa: "Terkirim",
+        sentAt: nowIso
+      };
+
+      const waUrl = "https://wa.me/" + phone62 + "?text=" + encodeURIComponent(
+        buildWaMessageText({
+          nama: namaPasien,
+          noAntrian: queueToken,
+          poli: asalPoli
+        })
+      );
+
+      try {
+        await fetch(WA_CONF_BASE_URL + dateKey + "/" + safeKey + ".json", {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(recordData)
+        });
+      } catch (err) {}
+
+      waConfirmedTokens[queueToken] = recordData;
+      btnSubmit.disabled = false;
+      closeWaConfirmModal();
+      renderUI();
+
+      window.open(waUrl, "_blank", "noopener,noreferrer");
+    }
 
     async function trackVisitorSession() {
       const todayKey = getWitaTodayKey();
@@ -866,6 +1092,7 @@
           }
         }
         state = { activeDate: todayKey, A: 0, B: 0, C: 0, diracik: [], konfirmasi: [], tidakDapat: [] };
+        waConfirmedTokens = {};
         historyStack = { diracik: [], konfirmasi: [], tidakDapat: [] };
         addedHistoryStack = { diracik: [], konfirmasi: [], tidakDapat: [] };
         resetBackup = null;
@@ -976,6 +1203,7 @@
         localStorage.setItem("rsss_farmasi_staff", "true");
         closeLoginModal();
         renderUI();
+        syncWaConfirmationsForDate(state.activeDate || getWitaTodayKey());
       } else {
         document.getElementById("loginErr").classList.remove("hidden");
       }
@@ -984,6 +1212,7 @@
     function logoutStaff() {
       isStaff = false;
       localStorage.removeItem("rsss_farmasi_staff");
+      closeWaConfirmModal();
       renderUI();
     }
 
@@ -1011,7 +1240,7 @@
     }
 
     function countRows(container) {
-      const items = container.querySelectorAll(".token-badge, .token-btn");
+      const items = container.querySelectorAll(".token-badge, .token-btn, .tidak-chip-wrap");
       if (items.length === 0) return 1;
       const tops = new Set();
       items.forEach(function(el) {
@@ -1171,8 +1400,22 @@
       }
       box.innerHTML = sorted.map(function(t) {
         const cls = getBadgeColor(t);
+        const safeTokenJs = t.replace(/'/g, "\\'");
+        if (isStaff && key === "tidakDapat") {
+          const isSent = !!waConfirmedTokens[String(t).toUpperCase()];
+          const checkBadge = isSent ? '<span class="tidak-check-mini" title="Sudah dikirim WA">✓</span>' : "";
+          return (
+            '<div class="tidak-chip-wrap">' +
+              checkBadge +
+              '<button type="button" onclick="openWaConfirmModal(\'' + safeTokenJs + '\')" class="token-btn tidak-token-btn ' + cls + '" title="Ketuk untuk konfirmasi WA">' +
+                '<span>' + t + '</span>' +
+                '<span role="button" tabindex="0" onclick="event.stopPropagation(); removeToken(\'tidakDapat\', \'' + safeTokenJs + '\')" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();event.stopPropagation();removeToken(\'tidakDapat\', \'' + safeTokenJs + '\');}" class="tidak-del-x" title="Hapus nomor">✕</span>' +
+              '</button>' +
+            '</div>'
+          );
+        }
         if (isStaff) {
-          return '<button onclick="removeToken(\'' + key + '\', \'' + t.replace(/'/g, "\\'") + '\')" class="token-btn ' + cls + '"><span>' + t + '</span><span class="token-x">✕</span></button>';
+          return '<button onclick="removeToken(\'' + key + '\', \'' + safeTokenJs + '\')" class="token-btn ' + cls + '"><span>' + t + '</span><span class="token-x">✕</span></button>';
         }
         return '<span class="token-badge ' + cls + '">' + t + '</span>';
       }).join("");
@@ -1214,6 +1457,9 @@
             lastStateStr = newStr;
             state = newState;
             renderUI();
+          }
+          if (isStaff) {
+            syncWaConfirmationsForDate(todayKey);
           }
         }
       } catch (e) {
@@ -1398,6 +1644,9 @@
     renderUI();
     trackVisitorSession();
     syncFromFirebase();
+    if (isStaff) {
+      syncWaConfirmationsForDate(getWitaTodayKey());
+    }
     setInterval(syncFromFirebase, 2500);
   </script>
 </body>
