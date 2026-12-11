@@ -244,6 +244,7 @@
       box-shadow: 0 1px 4px rgba(0,0,0,0.06);
       border: 1px solid #e2e8f0;
       overflow: hidden;
+      margin-bottom: 18px;
     }
     .table-header-bar {
       padding: 12px 14px;
@@ -279,6 +280,9 @@
       min-width: 620px;
       font-size: 13px;
     }
+    .wa-detail-table {
+      min-width: 720px;
+    }
     thead th {
       background-color: #f8fafc;
       color: #334155;
@@ -304,6 +308,7 @@
       text-align: center;
       color: #1e293b;
       font-weight: 600;
+      white-space: nowrap;
     }
     tbody td:first-child {
       text-align: left;
@@ -314,17 +319,32 @@
       left: 0;
       background-color: #ffffff;
       z-index: 1;
-      white-space: nowrap;
       border-right: 1px solid #f1f5f9;
     }
     tbody tr:hover td {
+      background-color: #f8fafc;
+    }
+    tbody tr:hover td:first-child {
       background-color: #f8fafc;
     }
     .td-tidak {
       color: #6b21a8;
       font-weight: 700;
       max-width: 210px;
+      white-space: normal;
       word-break: break-word;
+    }
+    .wa-status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      background-color: #d1fae5;
+      color: #047857;
+      border: 1px solid #34d399;
     }
     .btn-edit-row {
       background-color: #e0f2fe;
@@ -473,7 +493,7 @@
       </div>
       <div class="header-actions">
         <span id="connDot" class="conn-dot" title="Status Koneksi"></span>
-        <a href="beranda.html" class="btn-nav">← Beranda</a>
+        <a href="index.html" class="btn-nav">← Beranda</a>
         <button id="btnLoginStaff" onclick="openLoginModal()" class="btn-staff-login">Login Edit</button>
         <button id="btnLogoutStaff" onclick="logoutStaff()" class="hidden btn-staff-logout">Keluar</button>
       </div>
@@ -555,6 +575,34 @@
       </div>
     </section>
 
+    <!-- TABEL RINCIAN KONFIRMASI WA PASIEN TIDAK DAPAT OBAT (KHUSUS MODE PETUGAS) -->
+    <section id="staffWaDetailSection" class="hidden table-card">
+      <div class="table-header-bar">
+        <h3 class="table-title">Rincian Konfirmasi WA Pasien Tidak Dapat Obat</h3>
+        <span class="staff-hint">Khusus Mode Petugas • Geser tabel ke samping jika perlu</span>
+      </div>
+      <div class="table-responsive">
+        <table class="wa-detail-table">
+          <thead>
+            <tr>
+              <th>No</th>
+              <th>Tanggal</th>
+              <th>Antrian</th>
+              <th>Nama Pasien</th>
+              <th>Poli</th>
+              <th>No Telpon</th>
+              <th>Status WA</th>
+            </tr>
+          </thead>
+          <tbody id="waConfirmTableBody">
+            <tr>
+              <td colspan="7" style="text-align:center; padding:20px; color:#94a3b8;">Belum ada data konfirmasi WA pada periode ini</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
   </main>
 
   <!-- MODAL LOGIN PETUGAS -->
@@ -622,21 +670,23 @@
 
   <script>
     const REKAP_DB_URL = "https://antrianobatfarmasirsss-default-rtdb.asia-southeast1.firebasedatabase.app/depo_central_farmasi/rekap_resep.json";
+    const WA_CONF_DB_URL = "https://antrianobatfarmasirsss-default-rtdb.asia-southeast1.firebasedatabase.app/depo_central_farmasi/konfirmasi_tidak_dapat_obat.json";
     const QUEUE_DB_URL = "https://antrianobatfarmasirsss-default-rtdb.asia-southeast1.firebasedatabase.app/depo_central_farmasi/queue_state.json";
 
     let isStaff = localStorage.getItem("rsss_farmasi_staff") === "true";
     let rekapMap = {};
+    let waConfMap = {};
     let filteredRows = [];
+    let filteredWaRows = [];
 
     function getWitaTodayStr() {
       const now = new Date();
-      const parts = new Intl.DateTimeFormat("en-CA", {
+      return new Intl.DateTimeFormat("en-CA", {
         timeZone: "Asia/Makassar",
         year: "numeric",
         month: "2-digit",
         day: "2-digit"
-      }).format(now);
-      return parts; // YYYY-MM-DD
+      }).format(now); // YYYY-MM-DD
     }
 
     function initDefaultDates() {
@@ -653,9 +703,18 @@
       return d + " " + (bulan[parseInt(m, 10) - 1] || m) + " " + y;
     }
 
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
     function parseTokens(raw) {
       if (Array.isArray(raw)) return raw.map(s => String(s).trim().toUpperCase()).filter(Boolean);
-      if (typeof raw === "string") return raw.split(/[\s,;]+/).map(s => s.trim().toUpperCase()).filter(Boolean);
+      if (typeof raw === "string") return raw.split(/[\s,;]+/).map(s => String(s).trim().toUpperCase()).filter(Boolean);
       return [];
     }
 
@@ -664,6 +723,7 @@
       document.getElementById("btnLogoutStaff").classList.toggle("hidden", !isStaff);
       document.getElementById("btnManualInput").classList.toggle("hidden", !isStaff);
       document.getElementById("staffModeHint").classList.toggle("hidden", !isStaff);
+      document.getElementById("staffWaDetailSection").classList.toggle("hidden", !isStaff);
       document.querySelectorAll(".staff-col").forEach(el => {
         el.classList.toggle("hidden", !isStaff);
       });
@@ -687,6 +747,7 @@
         closeLoginModal();
         updateStaffUI();
         renderTable();
+        buildAndRenderWaConfirmations();
       } else {
         document.getElementById("loginErr").classList.remove("hidden");
       }
@@ -697,19 +758,23 @@
       localStorage.removeItem("rsss_farmasi_staff");
       updateStaffUI();
       renderTable();
+      buildAndRenderWaConfirmations();
     }
 
     async function loadRekapData() {
       try {
-        const [resRekap, resQueue] = await Promise.all([
+        const [resRekap, resQueue, resWa] = await Promise.all([
           fetch(REKAP_DB_URL + "?t=" + Date.now()),
-          fetch(QUEUE_DB_URL + "?t=" + Date.now())
+          fetch(QUEUE_DB_URL + "?t=" + Date.now()),
+          fetch(WA_CONF_DB_URL + "?t=" + Date.now())
         ]);
         const dataRekap = resRekap.ok ? await resRekap.json() : {};
         const dataQueue = resQueue.ok ? await resQueue.json() : null;
+        const dataWa = resWa.ok ? await resWa.json() : {};
 
         document.getElementById("connDot").className = "conn-dot online";
         rekapMap = (dataRekap && typeof dataRekap === "object") ? dataRekap : {};
+        waConfMap = (dataWa && typeof dataWa === "object") ? dataWa : {};
 
         // Sinkronisasi otomatis dengan antrian aktif hari ini jika nilai antrian lebih tinggi
         const today = getWitaTodayStr();
@@ -761,6 +826,74 @@
 
       renderSummary();
       renderTable();
+      buildAndRenderWaConfirmations();
+    }
+
+    function buildAndRenderWaConfirmations() {
+      const tbody = document.getElementById("waConfirmTableBody");
+      if (!isStaff) {
+        filteredWaRows = [];
+        tbody.innerHTML = '';
+        return;
+      }
+
+      const start = document.getElementById("startDate").value;
+      const end = document.getElementById("endDate").value;
+      const rows = [];
+
+      Object.keys(waConfMap)
+        .filter(dateKey => {
+          if (start && dateKey < start) return false;
+          if (end && dateKey > end) return false;
+          return true;
+        })
+        .sort((a, b) => b.localeCompare(a))
+        .forEach(dateKey => {
+          const dayEntries = waConfMap[dateKey];
+          if (!dayEntries || typeof dayEntries !== "object") return;
+          Object.keys(dayEntries).forEach(qKey => {
+            const rec = dayEntries[qKey];
+            if (!rec || typeof rec !== "object") return;
+            rows.push({
+              tanggal: rec.tanggal || dateKey,
+              antrian: String(rec.noAntrian || qKey).toUpperCase(),
+              namaPasien: rec.namaPasien || "-",
+              poli: rec.asalPoli || "-",
+              noTelp: rec.noTelp || "-",
+              statusWa: rec.statusWa || (rec.sentAt ? "Terkirim" : "Belum Terkirim"),
+              sentAt: rec.sentAt || ""
+            });
+          });
+        });
+
+      rows.sort((a, b) => {
+        if (b.tanggal !== a.tanggal) return b.tanggal.localeCompare(a.tanggal);
+        return String(b.sentAt || "").localeCompare(String(a.sentAt || ""));
+      });
+
+      filteredWaRows = rows;
+
+      if (filteredWaRows.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; padding:20px; color:#94a3b8;">Belum ada data konfirmasi WA pada rentang tanggal ini</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = filteredWaRows.map((r, idx) => {
+        const isSent = String(r.statusWa).toLowerCase().includes("terkirim") && !String(r.statusWa).toLowerCase().includes("belum");
+        const statusHtml = isSent
+          ? '<span class="wa-status-badge">✓ ' + escapeHtml(r.statusWa) + '</span>'
+          : escapeHtml(r.statusWa);
+
+        return '<tr>' +
+          '<td>' + (idx + 1) + '</td>' +
+          '<td>' + escapeHtml(formatTanggalIndo(r.tanggal)) + '</td>' +
+          '<td>' + escapeHtml(r.antrian) + '</td>' +
+          '<td>' + escapeHtml(r.namaPasien) + '</td>' +
+          '<td>' + escapeHtml(r.poli) + '</td>' +
+          '<td>' + escapeHtml(r.noTelp) + '</td>' +
+          '<td>' + statusHtml + '</td>' +
+        '</tr>';
+      }).join("");
     }
 
     function renderSummary() {
