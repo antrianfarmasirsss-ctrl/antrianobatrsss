@@ -493,7 +493,7 @@
       </div>
       <div class="header-actions">
         <span id="connDot" class="conn-dot" title="Status Koneksi"></span>
-        <a href="index.html" class="btn-nav">← Beranda</a>
+        <a href="beranda.html" onclick="return goToBeranda(event)" class="btn-nav">← Beranda</a>
         <button id="btnLoginStaff" onclick="openLoginModal()" class="btn-staff-login">Login Edit</button>
         <button id="btnLogoutStaff" onclick="logoutStaff()" class="hidden btn-staff-logout">Keluar</button>
       </div>
@@ -678,6 +678,12 @@
     let waConfMap = {};
     let filteredRows = [];
     let filteredWaRows = [];
+
+    function goToBeranda(e) {
+      if (e) e.preventDefault();
+      window.location.assign("beranda.html");
+      return false;
+    }
 
     function getWitaTodayStr() {
       const now = new Date();
