@@ -4,6 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Rekapitulasi Pelayanan Resep - RSUD Sultan Suriansyah Banjarmasin</title>
+  <!-- Library SheetJS untuk Export Excel (.xlsx) Multi-Sheet -->
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <style>
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     html, body {
@@ -184,10 +186,25 @@
       align-items: center;
       gap: 5px;
     }
+    .btn-excel {
+      background-color: #ecfdf5;
+      color: #065f46;
+      border-color: #6ee7b7;
+    }
+    .btn-pdf {
+      background-color: #fef2f2;
+      color: #991b1b;
+      border-color: #fca5a5;
+    }
     .btn-add-manual {
       background-color: #0284c7;
       color: #ffffff;
       border: none;
+    }
+
+    /* INFO PERIODE KHUSUS PRINT/PDF */
+    .print-period-banner {
+      display: none;
     }
 
     /* SUMMARY CARDS (TOTAL RESEP) */
@@ -457,25 +474,73 @@
       .sum-value { font-size: 26px; }
     }
 
-    /* MODE CETAK / PRINT */
+    /* MODE CETAK / EXPORT PDF */
     @media print {
+      @page {
+        size: A4 portrait;
+        margin: 12mm;
+      }
       .app-header .header-actions,
       .filter-card,
+      .staff-hint,
       .col-aksi {
         display: none !important;
       }
       body { background-color: #ffffff; }
+      .container { padding: 8px 0 0 0; }
       .app-header {
         position: static;
         background-color: #064e3b !important;
         -webkit-print-color-adjust: exact;
         print-color-adjust: exact;
       }
-      .sum-card {
+      .print-period-banner {
+        display: block;
+        font-size: 12px;
+        font-weight: 700;
+        color: #064e3b;
+        background-color: #ecfdf5 !important;
+        border: 1px solid #a7f3d0;
+        border-radius: 8px;
+        padding: 7px 12px;
+        margin-bottom: 12px;
         -webkit-print-color-adjust: exact;
         print-color-adjust: exact;
       }
-      .table-card { border: 1px solid #cbd5e1; box-shadow: none; }
+      .summary-grid {
+        grid-template-columns: repeat(5, 1fr);
+        gap: 8px;
+        margin-bottom: 14px;
+      }
+      .sum-card.span-full { grid-column: span 1; }
+      .sum-card {
+        padding: 10px;
+        box-shadow: none;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      .sum-value { font-size: 18px; }
+      .table-card {
+        border: 1px solid #cbd5e1;
+        box-shadow: none;
+        page-break-inside: auto;
+      }
+      .table-responsive { overflow: visible !important; }
+      table, .wa-detail-table {
+        min-width: 100% !important;
+        width: 100% !important;
+        font-size: 11px;
+      }
+      thead th {
+        background-color: #f1f5f9 !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      thead th:first-child,
+      tbody td:first-child {
+        position: static;
+      }
+      tr { page-break-inside: avoid; }
     }
   </style>
 </head>
@@ -503,6 +568,9 @@
   <!-- MAIN CONTENT -->
   <main class="container">
 
+    <!-- BANNER PERIODE SAAT CETAK / EXPORT PDF -->
+    <div id="printPeriodBanner" class="print-period-banner">Periode Laporan: -</div>
+
     <!-- FILTER PERIODE & AKSI -->
     <section class="filter-card">
       <div class="filter-row">
@@ -517,8 +585,8 @@
 
       <div class="action-buttons">
         <button id="btnManualInput" type="button" onclick="openEditModal()" class="hidden btn-tool btn-add-manual">+ Input / Koreksi Harian</button>
-        <button type="button" onclick="exportCSV()" class="btn-tool">📥 Export Excel</button>
-        <button type="button" onclick="window.print()" class="btn-tool">🖨️ Cetak</button>
+        <button type="button" onclick="exportExcel()" class="btn-tool btn-excel">📥 Export Excel</button>
+        <button type="button" onclick="exportPDF()" class="btn-tool btn-pdf">📄 Export / Cetak PDF</button>
       </div>
     </section>
 
@@ -806,6 +874,9 @@
       const start = document.getElementById("startDate").value;
       const end = document.getElementById("endDate").value;
 
+      document.getElementById("printPeriodBanner").textContent =
+        "Periode Laporan: " + formatTanggalIndo(start) + " s/d " + formatTanggalIndo(end);
+
       const dates = Object.keys(rekapMap).filter(d => {
         if (start && d < start) return false;
         if (end && d > end) return false;
@@ -995,24 +1066,156 @@
       applyFilter();
     }
 
-    function exportCSV() {
-      if (filteredRows.length === 0) {
-        alert("Tidak ada data untuk diexport.");
+    function exportExcel() {
+      if (filteredRows.length === 0 && filteredWaRows.length === 0) {
+        alert("Tidak ada data rekap maupun konfirmasi WA untuk ditarik pada periode ini.");
         return;
       }
-      const headers = ["Tanggal", "Umum (A)", "BPJS (B)", "Prioritas (C)", "Resep Racikan", "Tidak Dapat Obat"];
-      const lines = [headers.join(",")];
+
+      const start = document.getElementById("startDate").value || "-";
+      const end = document.getElementById("endDate").value || "-";
+      const fileName = "Rekap_Farmasi_dan_WA_" + start + "_sd_" + end;
+
+      // Hitung total rekap resep
+      let sumA = 0, sumB = 0, sumC = 0, sumRacik = 0, sumTidak = 0;
+      filteredRows.forEach(r => {
+        sumA += r.A;
+        sumB += r.B;
+        sumC += r.C;
+        sumRacik += r.racikan;
+        sumTidak += r.tidakCount;
+      });
+
+      // Jika library SheetJS (XLSX) tersedia, buat 1 file .xlsx berisi 2 sheet lengkap
+      if (typeof XLSX !== "undefined") {
+        const wb = XLSX.utils.book_new();
+
+        // SHEET 1: REKAPITULASI PELAYANAN RESEP
+        const aoaRekap = [
+          ["REKAPITULASI PELAYANAN RESEP - DEPO CENTRAL FARMASI"],
+          ["RSUD SULTAN SURIANSYAH BANJARMASIN"],
+          ["Periode: " + formatTanggalIndo(start) + " s/d " + formatTanggalIndo(end)],
+          [],
+          ["Tanggal", "Umum (A)", "BPJS (B)", "Prioritas (C)", "Resep Racikan", "Jumlah Tidak Dapat Obat", "Daftar Nomor Tidak Dapat Obat"]
+        ];
+
+        if (filteredRows.length === 0) {
+          aoaRekap.push(["Tidak ada data pada periode ini", 0, 0, 0, 0, 0, "-"]);
+        } else {
+          filteredRows.forEach(r => {
+            aoaRekap.push([
+              formatTanggalIndo(r.date),
+              r.A,
+              r.B,
+              r.C,
+              r.racikan,
+              r.tidakCount,
+              r.tidakCount > 0 ? r.tidakList.join(", ") : "-"
+            ]);
+          });
+          aoaRekap.push(["TOTAL PERIODE", sumA, sumB, sumC, sumRacik, sumTidak, ""]);
+        }
+
+        const wsRekap = XLSX.utils.aoa_to_sheet(aoaRekap);
+        wsRekap["!cols"] = [
+          { wch: 16 },
+          { wch: 12 },
+          { wch: 12 },
+          { wch: 14 },
+          { wch: 16 },
+          { wch: 24 },
+          { wch: 30 }
+        ];
+        XLSX.utils.book_append_sheet(wb, wsRekap, "Rekap Resep");
+
+        // SHEET 2: RINCIAN KONFIRMASI WA PASIEN TIDAK DAPAT OBAT
+        const aoaWa = [
+          ["RINCIAN KONFIRMASI WA PASIEN TIDAK DAPAT OBAT"],
+          ["DEPO CENTRAL FARMASI - RSUD SULTAN SURIANSYAH BANJARMASIN"],
+          ["Periode: " + formatTanggalIndo(start) + " s/d " + formatTanggalIndo(end)],
+          [],
+          ["No", "Tanggal", "No Antrian", "Nama Pasien", "Poli", "No Telpon", "Status WA"]
+        ];
+
+        if (filteredWaRows.length === 0) {
+          aoaWa.push(["-", "Tidak ada data konfirmasi WA pada periode ini", "-", "-", "-", "-", "-"]);
+        } else {
+          filteredWaRows.forEach((w, idx) => {
+            aoaWa.push([
+              idx + 1,
+              formatTanggalIndo(w.tanggal),
+              w.antrian,
+              w.namaPasien,
+              w.poli,
+              String(w.noTelp || "-"),
+              w.statusWa
+            ]);
+          });
+        }
+
+        const wsWa = XLSX.utils.aoa_to_sheet(aoaWa);
+        wsWa["!cols"] = [
+          { wch: 6 },
+          { wch: 16 },
+          { wch: 14 },
+          { wch: 26 },
+          { wch: 24 },
+          { wch: 18 },
+          { wch: 16 }
+        ];
+        XLSX.utils.book_append_sheet(wb, wsWa, "Konfirmasi WA");
+
+        XLSX.writeFile(wb, fileName + ".xlsx");
+        return;
+      }
+
+      // Fallback CSV jika offline / CDN SheetJS tidak termuat
+      const lines = [
+        "=== REKAPITULASI PELAYANAN RESEP (" + start + " s/d " + end + ") ===",
+        ["Tanggal", "Umum (A)", "BPJS (B)", "Prioritas (C)", "Resep Racikan", "Tidak Dapat Obat"].join(",")
+      ];
       filteredRows.forEach(r => {
         const tidakStr = r.tidakCount > 0 ? '"' + r.tidakCount + ' (' + r.tidakList.join(', ') + ')"' : "0";
         lines.push([r.date, r.A, r.B, r.C, r.racikan, tidakStr].join(","));
       });
-      const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+      lines.push(["TOTAL", sumA, sumB, sumC, sumRacik, sumTidak].join(","));
+      lines.push("");
+      lines.push("=== RINCIAN KONFIRMASI WA PASIEN TIDAK DAPAT OBAT ===");
+      lines.push(["No", "Tanggal", "Antrian", "Nama Pasien", "Poli", "No Telpon", "Status WA"].join(","));
+      filteredWaRows.forEach((w, idx) => {
+        lines.push([
+          idx + 1,
+          '"' + formatTanggalIndo(w.tanggal) + '"',
+          '"' + w.antrian + '"',
+          '"' + String(w.namaPasien).replace(/"/g, '""') + '"',
+          '"' + String(w.poli).replace(/"/g, '""') + '"',
+          '"' + String(w.noTelp) + '"',
+          '"' + String(w.statusWa) + '"'
+        ].join(","));
+      });
+
+      const blob = new Blob(["\uFEFF" + lines.join("\n")], { type: "text/csv;charset=utf-8;" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = "Rekap_Resep_Farmasi_" + document.getElementById("startDate").value + "_sd_" + document.getElementById("endDate").value + ".csv";
+      a.download = fileName + ".csv";
       a.click();
       URL.revokeObjectURL(url);
+    }
+
+    function exportPDF() {
+      if (filteredRows.length === 0 && filteredWaRows.length === 0) {
+        alert("Tidak ada data rekap maupun konfirmasi WA untuk dicetak/disimpan ke PDF.");
+        return;
+      }
+      const start = document.getElementById("startDate").value || "-";
+      const end = document.getElementById("endDate").value || "-";
+      const prevTitle = document.title;
+      document.title = "Rekap_Farmasi_dan_WA_" + start + "_sd_" + end;
+      window.print();
+      setTimeout(() => {
+        document.title = prevTitle;
+      }, 500);
     }
 
     initDefaultDates();
