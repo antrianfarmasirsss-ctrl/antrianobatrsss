@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Portal Layanan Farmasi - RSUD Sultan Suriansyah Banjarmasin</title>
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
   <style>
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     html, body {
@@ -642,7 +643,7 @@
       background-color: #ffffff;
       border-radius: 18px;
       width: 100%;
-      max-width: 640px;
+      max-width: 660px;
       max-height: 90dvh;
       display: flex;
       flex-direction: column;
@@ -730,12 +731,52 @@
       border-radius: 999px;
       padding: 3px 9px;
     }
+    .rm-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
     .rm-filters {
       display: flex;
       flex-wrap: wrap;
       gap: 8px;
-      margin-bottom: 12px;
     }
+    .rm-export-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .btn-rm-excel {
+      background-color: #047857;
+      color: #ffffff;
+      border: none;
+      border-radius: 8px;
+      padding: 7px 11px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .btn-rm-excel:hover { background-color: #065f46; }
+    .btn-rm-pdf {
+      background-color: #b91c1c;
+      color: #ffffff;
+      border: none;
+      border-radius: 8px;
+      padding: 7px 11px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .btn-rm-pdf:hover { background-color: #991b1b; }
     .rm-select {
       border: 1px solid #cbd5e1;
       border-radius: 8px;
@@ -1123,7 +1164,7 @@
       <div class="rm-header">
         <div>
           <h3 class="rm-header-title">Daftar Ulasan &amp; Rating Layanan</h3>
-          <div class="rm-header-sub">Mode Petugas • Kelola &amp; Edit Ulasan Pasien</div>
+          <div class="rm-header-sub">Mode Petugas • Kelola, Edit &amp; Ekspor Laporan Ulasan</div>
         </div>
         <button type="button" onclick="closeReviewsModal()" class="btn-rm-x" aria-label="Tutup">✕</button>
       </div>
@@ -1131,21 +1172,27 @@
       <div class="rm-body">
         <div id="rmStatsBox" class="rm-stats-box"></div>
 
-        <div class="rm-filters">
-          <select id="rmSortSelect" class="rm-select" onchange="renderReviewsModalList()">
-            <option value="newest">Urutkan: Terbaru</option>
-            <option value="oldest">Urutkan: Terlama</option>
-            <option value="highest">Rating Tertinggi</option>
-            <option value="lowest">Rating Terendah</option>
-          </select>
-          <select id="rmStarFilter" class="rm-select" onchange="renderReviewsModalList()">
-            <option value="all">Filter: Semua Bintang</option>
-            <option value="5">★ 5 (Sangat Baik)</option>
-            <option value="4">★ 4 (Baik)</option>
-            <option value="3">★ 3 (Cukup)</option>
-            <option value="2">★ 2 (Kurang)</option>
-            <option value="1">★ 1 (Sangat Kurang)</option>
-          </select>
+        <div class="rm-toolbar">
+          <div class="rm-filters">
+            <select id="rmSortSelect" class="rm-select" onchange="renderReviewsModalList()">
+              <option value="newest">Urutkan: Terbaru</option>
+              <option value="oldest">Urutkan: Terlama</option>
+              <option value="highest">Rating Tertinggi</option>
+              <option value="lowest">Rating Terendah</option>
+            </select>
+            <select id="rmStarFilter" class="rm-select" onchange="renderReviewsModalList()">
+              <option value="all">Filter: Semua Bintang</option>
+              <option value="5">★ 5 (Sangat Baik)</option>
+              <option value="4">★ 4 (Baik)</option>
+              <option value="3">★ 3 (Cukup)</option>
+              <option value="2">★ 2 (Kurang)</option>
+              <option value="1">★ 1 (Sangat Kurang)</option>
+            </select>
+          </div>
+          <div class="rm-export-group">
+            <button type="button" onclick="exportReviewsExcel()" class="btn-rm-excel">📊 Unduh Excel</button>
+            <button type="button" onclick="exportReviewsPdf()" class="btn-rm-pdf">📄 Cetak / PDF</button>
+          </div>
         </div>
 
         <div id="rmListContainer"></div>
@@ -1409,6 +1456,14 @@
       5: "5★ — Sangat Baik"
     };
 
+    const RATING_SHORT_TEXT = {
+      1: "Sangat Kurang",
+      2: "Kurang",
+      3: "Cukup",
+      4: "Baik",
+      5: "Sangat Baik"
+    };
+
     let selectedRating = 0;
     let allReviewsList = [];
     let editingReviewId = null;
@@ -1560,12 +1615,29 @@
       return s;
     }
 
+    function getFilteredSortedReviews() {
+      const sortMode = document.getElementById("rmSortSelect").value;
+      const starFilter = document.getElementById("rmStarFilter").value;
+
+      let filtered = allReviewsList.slice();
+      if (starFilter !== "all") {
+        const targetStar = parseInt(starFilter, 10);
+        filtered = filtered.filter(function(item) { return item.rating === targetStar; });
+      }
+
+      filtered.sort(function(a, b) {
+        if (sortMode === "oldest") return a.createdAt - b.createdAt;
+        if (sortMode === "highest") return (b.rating - a.rating) || (b.createdAt - a.createdAt);
+        if (sortMode === "lowest") return (a.rating - b.rating) || (b.createdAt - a.createdAt);
+        return b.createdAt - a.createdAt;
+      });
+      return filtered;
+    }
+
     function renderReviewsModalList() {
       const statsEl = document.getElementById("rmStatsBox");
       const listEl = document.getElementById("rmListContainer");
       const footerEl = document.getElementById("rmFooterCount");
-      const sortMode = document.getElementById("rmSortSelect").value;
-      const starFilter = document.getElementById("rmStarFilter").value;
 
       const totalAll = allReviewsList.length;
       const counts = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 };
@@ -1592,19 +1664,7 @@
           '<span class="rm-pill">★1 (' + counts[1] + ')</span>' +
         '</div>';
 
-      let filtered = allReviewsList.slice();
-      if (starFilter !== "all") {
-        const targetStar = parseInt(starFilter, 10);
-        filtered = filtered.filter(function(item) { return item.rating === targetStar; });
-      }
-
-      filtered.sort(function(a, b) {
-        if (sortMode === "oldest") return a.createdAt - b.createdAt;
-        if (sortMode === "highest") return (b.rating - a.rating) || (b.createdAt - a.createdAt);
-        if (sortMode === "lowest") return (a.rating - b.rating) || (b.createdAt - a.createdAt);
-        return b.createdAt - a.createdAt;
-      });
-
+      const filtered = getFilteredSortedReviews();
       footerEl.textContent = filtered.length + " dari " + totalAll + " Ulasan Pasien";
 
       if (filtered.length === 0) {
@@ -1719,6 +1779,153 @@
       } catch (err) {
         alert("Gagal menghapus ulasan. Periksa koneksi internet Anda.");
       }
+    }
+
+    /* ================= EKSPOR EXCEL & PDF ULASAN (MODE PETUGAS) ================= */
+    function exportReviewsExcel() {
+      if (!isBerandaStaff) return;
+      const list = getFilteredSortedReviews();
+      if (list.length === 0) {
+        alert("Tidak ada data ulasan untuk diekspor ke Excel.");
+        return;
+      }
+
+      const total = list.length;
+      const sum = list.reduce(function(acc, cur) { return acc + cur.rating; }, 0);
+      const avg = (sum / total).toFixed(2);
+      const c5 = list.filter(function(x) { return x.rating === 5; }).length;
+      const c4 = list.filter(function(x) { return x.rating === 4; }).length;
+      const c3 = list.filter(function(x) { return x.rating === 3; }).length;
+      const c2 = list.filter(function(x) { return x.rating === 2; }).length;
+      const c1 = list.filter(function(x) { return x.rating === 1; }).length;
+
+      const rows = [
+        ["LAPORAN ULASAN & RATING LAYANAN FARMASI"],
+        ["Depo Central Farmasi RSUD Sultan Suriansyah Banjarmasin"],
+        ["Waktu Cetak: " + getWitaTimestampText(new Date())],
+        [],
+        ["Total Ulasan", total, "Rata-rata Rating", avg + " / 5"],
+        ["5★ Sangat Baik", c5, "4★ Baik", c4, "3★ Cukup", c3, "2★ Kurang", c2, "1★ Sangat Kurang", c1],
+        [],
+        ["No", "Waktu Kirim (WITA)", "Nama Pengirim", "Rating (1-5)", "Kategori Penilaian", "Isi Ulasan / Saran", "Balasan / Catatan Petugas"]
+      ];
+
+      list.forEach(function(item, idx) {
+        rows.push([
+          idx + 1,
+          item.waktuTampil,
+          item.nama,
+          item.rating,
+          RATING_SHORT_TEXT[item.rating] || "-",
+          item.ulasan || "(Tanpa komentar teks)",
+          item.balasanPetugas || "-"
+        ]);
+      });
+
+      const filename = "Ulasan_Layanan_Farmasi_" + getWitaDateKey() + ".xlsx";
+
+      if (typeof XLSX !== "undefined") {
+        const wb = XLSX.utils.book_new();
+        const ws = XLSX.utils.aoa_to_sheet(rows);
+        ws["!cols"] = [
+          { wch: 6 },
+          { wch: 24 },
+          { wch: 24 },
+          { wch: 13 },
+          { wch: 18 },
+          { wch: 46 },
+          { wch: 36 }
+        ];
+        XLSX.utils.book_append_sheet(wb, ws, "Ulasan Layanan");
+        XLSX.writeFile(wb, filename);
+      } else {
+        const csvContent = "\uFEFF" + rows.map(function(r) {
+          return r.map(function(cell) {
+            return '"' + String(cell == null ? "" : cell).replace(/"/g, '""') + '"';
+          }).join(",");
+        }).join("\r\n");
+        const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = filename.replace(".xlsx", ".csv");
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      }
+    }
+
+    function exportReviewsPdf() {
+      if (!isBerandaStaff) return;
+      const list = getFilteredSortedReviews();
+      if (list.length === 0) {
+        alert("Tidak ada data ulasan untuk dicetak / disimpan ke PDF.");
+        return;
+      }
+
+      const total = list.length;
+      const sum = list.reduce(function(acc, cur) { return acc + cur.rating; }, 0);
+      const avg = (sum / total).toFixed(2);
+      const printedAt = getWitaTimestampText(new Date());
+
+      const tableRowsHtml = list.map(function(item, idx) {
+        return (
+          "<tr>" +
+            "<td style='text-align:center;'>" + (idx + 1) + "</td>" +
+            "<td>" + escapeHtml(item.waktuTampil) + "</td>" +
+            "<td><strong>" + escapeHtml(item.nama) + "</strong></td>" +
+            "<td style='text-align:center;'><strong>" + item.rating + " ★</strong><br><small>" + escapeHtml(RATING_SHORT_TEXT[item.rating] || "") + "</small></td>" +
+            "<td>" + (item.ulasan ? escapeHtml(item.ulasan) : "<em style='color:#64748b;'>(Tanpa komentar teks)</em>") + "</td>" +
+            "<td>" + (item.balasanPetugas ? escapeHtml(item.balasanPetugas) : "-") + "</td>" +
+          "</tr>"
+        );
+      }).join("");
+
+      const printWin = window.open("", "_blank", "width=960,height=720");
+      if (!printWin) {
+        alert("Pop-up diblokir browser. Izinkan pop-up untuk mencetak / menyimpan laporan PDF.");
+        return;
+      }
+
+      printWin.document.write(
+        "<!DOCTYPE html><html lang='id'><head><meta charset='UTF-8'>" +
+        "<title>Laporan Ulasan Layanan Farmasi - " + getWitaDateKey() + "</title>" +
+        "<style>" +
+          "body{font-family:Arial,Helvetica,sans-serif;color:#0f172a;margin:20px;font-size:12px;}" +
+          ".kop{border-bottom:3px double #064e3b;padding-bottom:10px;margin-bottom:14px;text-align:center;}" +
+          ".kop h1{margin:0;font-size:16px;color:#064e3b;text-transform:uppercase;}" +
+          ".kop h2{margin:3px 0 0 0;font-size:13px;color:#334155;font-weight:normal;}" +
+          ".meta{display:flex;justify-content:space-between;background:#f8fafc;border:1px solid #cbd5e1;padding:8px 12px;border-radius:6px;margin-bottom:12px;font-weight:bold;}" +
+          "table{width:100%;border-collapse:collapse;margin-top:6px;}" +
+          "th,td{border:1px solid #94a3b8;padding:6px 8px;vertical-align:top;text-align:left;}" +
+          "th{background:#064e3b;color:#ffffff;font-size:11.5px;}" +
+          "tr:nth-child(even) td{background:#f8fafc;}" +
+          ".sign{margin-top:24px;text-align:right;font-size:12px;}" +
+          "@media print{@page{size:A4 landscape;margin:12mm;}}" +
+        "</style></head><body>" +
+        "<div class='kop'>" +
+          "<h1>Laporan Ulasan &amp; Rating Layanan Farmasi</h1>" +
+          "<h2>Depo Central Farmasi • RSUD Sultan Suriansyah Banjarmasin</h2>" +
+        "</div>" +
+        "<div class='meta'>" +
+          "<span>Total Data: " + total + " Ulasan</span>" +
+          "<span>Rata-rata Penilaian: " + avg + " / 5.00</span>" +
+          "<span>Dicetak: " + escapeHtml(printedAt) + "</span>" +
+        "</div>" +
+        "<table><thead><tr>" +
+          "<th style='width:34px;text-align:center;'>No</th>" +
+          "<th style='width:125px;'>Waktu Kirim</th>" +
+          "<th style='width:130px;'>Nama Pengirim</th>" +
+          "<th style='width:95px;text-align:center;'>Rating</th>" +
+          "<th>Isi Ulasan / Saran Pasien</th>" +
+          "<th style='width:200px;'>Balasan / Catatan Petugas</th>" +
+        "</tr></thead><tbody>" + tableRowsHtml + "</tbody></table>" +
+        "<div class='sign'>Banjarmasin, " + escapeHtml(formatTanggalIndo(getWitaDateKey())) + "<br><br><br><strong>Petugas Depo Central Farmasi</strong></div>" +
+        "<script>window.onload=function(){window.print();};<\/script>" +
+        "</body></html>"
+      );
+      printWin.document.close();
     }
 
     /* INISIALISASI HALAMAN */
