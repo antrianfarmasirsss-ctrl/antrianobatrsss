@@ -255,13 +255,13 @@
       flex-shrink: 0;
     }
 
-    /* KARTU PENGUMUMAN: NO ANTRIAN YANG TIDAK MENDAPATKAN RESEP OBAT DARI POLI */
+    /* KARTU PENGUMUMAN: NO ANTRIAN YANG TIDAK MENDAPATKAN RESEP OBAT DARI POLI (LATAR AMBER LEMBUT) */
     .tidak-dapat-card {
       margin-top: 20px;
-      background-color: #ffffff;
+      background-color: #fffbeb;
       border-radius: 18px;
-      border: 2px solid #7e22ce;
-      box-shadow: 0 6px 16px rgba(15, 23, 42, 0.08);
+      border: 2px solid #f59e0b;
+      box-shadow: 0 6px 16px rgba(180, 83, 9, 0.08);
       padding: 18px 16px;
     }
     .td-header {
@@ -276,7 +276,7 @@
       border-radius: 10px;
       background-color: #fef3c7;
       color: #b45309;
-      border: 1px solid #f59e0b;
+      border: 1.5px solid #f59e0b;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -288,7 +288,7 @@
       margin: 0;
       font-size: 15px;
       font-weight: 900;
-      color: #1e293b;
+      color: #78350f;
       line-height: 1.3;
       text-transform: uppercase;
       letter-spacing: 0.01em;
@@ -299,8 +299,8 @@
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      background-color: #f8fafc;
-      border: 1px solid #e2e8f0;
+      background-color: rgba(255, 255, 255, 0.85);
+      border: 1px solid #fde68a;
       border-radius: 12px;
       padding: 10px 12px;
       margin-bottom: 14px;
@@ -314,10 +314,10 @@
     .td-label {
       font-size: 13px;
       font-weight: 700;
-      color: #334155;
+      color: #78350f;
     }
     .td-date-input {
-      border: 1.5px solid #cbd5e1;
+      border: 1.5px solid #fcd34d;
       border-radius: 8px;
       padding: 6px 10px;
       font-size: 13px;
@@ -328,12 +328,12 @@
       outline: none;
     }
     .td-date-input:focus {
-      border-color: #7e22ce;
+      border-color: #d97706;
     }
     .td-date-summary {
       font-size: 13px;
       font-weight: 800;
-      color: #581c87;
+      color: #92400e;
     }
     .td-list-wrap {
       display: flex;
@@ -354,21 +354,22 @@
       border-width: 2px;
       border-style: solid;
       line-height: 1.1;
+      background-color: #ffffff;
     }
     .tok-a { background-color: #f0f9ff; color: #0c4a6e; border-color: #0ea5e9; }
     .tok-b { background-color: #ecfdf5; color: #064e3b; border-color: #059669; }
-    .tok-c { background-color: #fffbeb; color: #78350f; border-color: #f59e0b; }
+    .tok-c { background-color: #ffffff; color: #78350f; border-color: #f59e0b; }
     .tok-def { background-color: #f3e8ff; color: #581c87; border-color: #9333ea; }
     .td-empty {
       width: 100%;
       margin: 4px 0;
       font-size: 13px;
-      color: #64748b;
+      color: #92400e;
       font-style: italic;
     }
     .td-notice {
-      background-color: #faf5ff;
-      border: 1px solid #d8b4fe;
+      background-color: rgba(255, 255, 255, 0.9);
+      border: 1px solid #fde68a;
       border-radius: 12px;
       padding: 11px 13px;
       display: flex;
@@ -376,14 +377,14 @@
       gap: 9px;
       font-size: 12.5px;
       line-height: 1.45;
-      color: #3b0764;
+      color: #78350f;
       font-weight: 500;
     }
     .td-notice-icon {
       width: 18px;
       height: 18px;
       border-radius: 50%;
-      background-color: #7e22ce;
+      background-color: #d97706;
       color: #ffffff;
       font-size: 11px;
       font-weight: 900;
@@ -392,6 +393,181 @@
       justify-content: center;
       flex-shrink: 0;
       margin-top: 2px;
+    }
+
+    /* KARTU ULASAN & RATING LAYANAN FARMASI (LATAR PUTIH BERSIH) */
+    .review-card {
+      margin-top: 20px;
+      background-color: #ffffff;
+      border-radius: 18px;
+      border: 1.5px solid #cbd5e1;
+      box-shadow: 0 6px 16px rgba(15, 23, 42, 0.06);
+      padding: 18px 16px;
+    }
+    .rv-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .rv-star-badge {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background-color: #fef3c7;
+      color: #f59e0b;
+      border: 1px solid #fcd34d;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      flex-shrink: 0;
+    }
+    .rv-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 900;
+      color: #0f172a;
+      line-height: 1.3;
+    }
+    .rv-stars-wrap {
+      text-align: center;
+      margin: 6px 0 8px 0;
+    }
+    .rv-stars-row {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .rv-star-btn {
+      background: none;
+      border: none;
+      padding: 2px;
+      font-size: 34px;
+      line-height: 1;
+      cursor: pointer;
+      color: #cbd5e1;
+      transition: transform 0.15s ease, color 0.15s ease;
+    }
+    .rv-star-btn.active {
+      color: #f59e0b;
+    }
+    .rv-star-btn:active {
+      transform: scale(1.15);
+    }
+    .rv-star-hint {
+      font-size: 12px;
+      font-weight: 700;
+      color: #475569;
+      margin-top: 4px;
+    }
+    .rv-scale-guide {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px 10px;
+      font-size: 11px;
+      font-weight: 600;
+      color: #64748b;
+      background-color: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 7px 10px;
+      margin: 10px 0 12px 0;
+    }
+    .rv-scale-item.selected {
+      color: #b45309;
+      font-weight: 800;
+    }
+    .rv-field {
+      margin-bottom: 10px;
+    }
+    .rv-input, .rv-textarea {
+      width: 100%;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 13.5px;
+      font-family: inherit;
+      color: #0f172a;
+      background-color: #ffffff;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+    .rv-input:focus, .rv-textarea:focus {
+      border-color: #059669;
+    }
+    .rv-textarea {
+      resize: vertical;
+      min-height: 76px;
+    }
+    .rv-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 6px;
+    }
+    .btn-rv-submit {
+      background-color: #059669;
+      color: #ffffff;
+      border: none;
+      border-radius: 10px;
+      padding: 11px 20px;
+      font-size: 13.5px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      flex: 1 1 180px;
+      max-width: 240px;
+    }
+    .btn-rv-submit:hover { background-color: #047857; }
+    .btn-rv-submit:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn-rv-view {
+      background-color: #ffffff;
+      color: #0f172a;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 11px 16px;
+      font-size: 13.5px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      flex: 1 1 180px;
+      max-width: 240px;
+    }
+    .btn-rv-view:hover { background-color: #f8fafc; border-color: #94a3b8; }
+    .rv-status-msg {
+      text-align: center;
+      font-size: 12.5px;
+      font-weight: 700;
+      margin-top: 8px;
+      padding: 7px 10px;
+      border-radius: 8px;
+    }
+    .rv-status-msg.ok {
+      background-color: #ecfdf5;
+      color: #065f46;
+      border: 1px solid #a7f3d0;
+    }
+    .rv-status-msg.err {
+      background-color: #fff1f2;
+      color: #be123c;
+      border: 1px solid #fecdd3;
+    }
+    .rv-summary {
+      text-align: center;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #475569;
+      margin-top: 10px;
     }
 
     /* FOOTER */
@@ -409,7 +585,7 @@
     .modal-overlay {
       position: fixed;
       inset: 0;
-      background-color: rgba(15, 23, 42, 0.7);
+      background-color: rgba(15, 23, 42, 0.72);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -461,6 +637,239 @@
     .btn-modal-cancel { flex: 1; background-color: #e2e8f0; color: #334155; font-weight: 700; font-size: 12px; padding: 10px; border: none; border-radius: 8px; cursor: pointer; }
     .btn-modal-ok { flex: 1; background-color: #065f46; color: #ffffff; font-weight: 700; font-size: 12px; padding: 10px; border: none; border-radius: 8px; cursor: pointer; }
 
+    /* MODAL LIHAT ISI ULASAN (MODE PETUGAS) */
+    .reviews-modal-card {
+      background-color: #ffffff;
+      border-radius: 18px;
+      width: 100%;
+      max-width: 640px;
+      max-height: 90dvh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.32);
+    }
+    .rm-header {
+      background-color: #064e3b;
+      color: #ffffff;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+    .rm-header-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 800;
+    }
+    .rm-header-sub {
+      font-size: 11.5px;
+      color: #a7f3d0;
+      margin-top: 2px;
+    }
+    .btn-rm-x {
+      background: rgba(255,255,255,0.16);
+      color: #ffffff;
+      border: none;
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .rm-body {
+      padding: 14px 16px;
+      overflow-y: auto;
+      flex: 1;
+      background-color: #f8fafc;
+    }
+    .rm-stats-box {
+      background-color: #ecfdf5;
+      border: 1px solid #a7f3d0;
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .rm-avg-num {
+      font-size: 28px;
+      font-weight: 900;
+      color: #064e3b;
+      line-height: 1;
+    }
+    .rm-avg-stars {
+      color: #f59e0b;
+      font-size: 16px;
+      letter-spacing: 1px;
+    }
+    .rm-avg-count {
+      font-size: 12px;
+      color: #047857;
+      font-weight: 700;
+      margin-top: 2px;
+    }
+    .rm-breakdown {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #334155;
+    }
+    .rm-pill {
+      background-color: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 999px;
+      padding: 3px 9px;
+    }
+    .rm-filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .rm-select {
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #1e293b;
+      background-color: #ffffff;
+      font-family: inherit;
+    }
+    .rm-item {
+      background-color: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+    }
+    .rm-item-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .rm-sender {
+      font-size: 14px;
+      font-weight: 800;
+      color: #0f172a;
+    }
+    .rm-date {
+      font-size: 11.5px;
+      color: #64748b;
+      margin-top: 2px;
+    }
+    .rm-item-stars {
+      color: #f59e0b;
+      font-size: 15px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .rm-comment {
+      font-size: 13.5px;
+      color: #334155;
+      line-height: 1.45;
+      margin: 6px 0 0 0;
+      white-space: pre-line;
+    }
+    .rm-comment.empty-note {
+      color: #94a3b8;
+      font-style: italic;
+      font-size: 12.5px;
+    }
+    .rm-reply-box {
+      margin-top: 8px;
+      background-color: #f0fdf4;
+      border: 1px solid #bbf7d0;
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 12.5px;
+      color: #166534;
+    }
+    .rm-reply-label {
+      font-weight: 800;
+      display: block;
+      margin-bottom: 2px;
+    }
+    .rm-item-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .btn-rm-edit {
+      background-color: #2563eb;
+      color: #ffffff;
+      border: none;
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-rm-del {
+      background-color: #ffffff;
+      color: #e11d48;
+      border: 1px solid #fecdd3;
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .rm-edit-form {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed #cbd5e1;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .rm-edit-label {
+      font-size: 11.5px;
+      font-weight: 800;
+      color: #334155;
+      margin-bottom: 2px;
+      display: block;
+    }
+    .rm-footer {
+      background-color: #ffffff;
+      border-top: 1px solid #e2e8f0;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+    .rm-footer-count {
+      font-size: 13px;
+      font-weight: 800;
+      color: #334155;
+    }
+    .btn-rm-close {
+      background-color: #059669;
+      color: #ffffff;
+      border: none;
+      border-radius: 10px;
+      padding: 9px 16px;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
     /* RESPONSIF TABLET & KOMPUTER (>= 640px) */
     @media (min-width: 640px) {
       .portal-header { padding: 16px 28px; }
@@ -486,10 +895,10 @@
       }
       .card-title { font-size: 21px; }
       .card-desc { font-size: 14px; }
-      .tidak-dapat-card {
+      .tidak-dapat-card, .review-card {
         padding: 22px 24px;
       }
-      .td-title { font-size: 17px; }
+      .td-title, .rv-title { font-size: 17px; }
       .td-token { font-size: 21px; padding: 7px 18px; }
       .td-notice { font-size: 13.5px; }
     }
@@ -505,7 +914,7 @@
       }
       .card-title { font-size: 24px; }
       .card-desc { font-size: 15px; }
-      .td-title { font-size: 19px; }
+      .td-title, .rv-title { font-size: 19px; }
     }
   </style>
 </head>
@@ -613,6 +1022,71 @@
         <span>Mohon maaf, no antrian diatas tidak mendapatkan resep obat dari poli, jika ada yg ingin ditanyakan bisa hubungi kami bagian farmasi lewat wadah yg disediakan.</span>
       </div>
     </section>
+
+    <!-- KOTAK ULASAN & RATING LAYANAN FARMASI -->
+    <section class="review-card" aria-label="Ulasan dan Rating Layanan Farmasi">
+      <div class="rv-header">
+        <div class="rv-star-badge">⭐</div>
+        <h3 class="rv-title">Ulasan &amp; Rating Layanan Farmasi</h3>
+      </div>
+
+      <div class="rv-stars-wrap">
+        <div id="rvStarRow" class="rv-stars-row" role="radiogroup" aria-label="Pilih rating 1 sampai 5 bintang">
+          <button type="button" class="rv-star-btn" data-rating="1" onclick="selectReviewRating(1)" aria-label="1 Bintang - Sangat Kurang">★</button>
+          <button type="button" class="rv-star-btn" data-rating="2" onclick="selectReviewRating(2)" aria-label="2 Bintang - Kurang">★</button>
+          <button type="button" class="rv-star-btn" data-rating="3" onclick="selectReviewRating(3)" aria-label="3 Bintang - Cukup">★</button>
+          <button type="button" class="rv-star-btn" data-rating="4" onclick="selectReviewRating(4)" aria-label="4 Bintang - Baik">★</button>
+          <button type="button" class="rv-star-btn" data-rating="5" onclick="selectReviewRating(5)" aria-label="5 Bintang - Sangat Baik">★</button>
+        </div>
+        <div id="rvSelectedLabel" class="rv-star-hint">Ketuk bintang untuk memberi rating</div>
+      </div>
+
+      <div class="rv-scale-guide" aria-hidden="true">
+        <span class="rv-scale-item" data-scale="1">1★ Sangat Kurang</span>
+        <span>•</span>
+        <span class="rv-scale-item" data-scale="2">2★ Kurang</span>
+        <span>•</span>
+        <span class="rv-scale-item" data-scale="3">3★ Cukup</span>
+        <span>•</span>
+        <span class="rv-scale-item" data-scale="4">4★ Baik</span>
+        <span>•</span>
+        <span class="rv-scale-item" data-scale="5">5★ Sangat Baik</span>
+      </div>
+
+      <form onsubmit="submitPatientReview(event)">
+        <div class="rv-field">
+          <input
+            type="text"
+            id="rvSenderName"
+            class="rv-input"
+            maxlength="60"
+            autocomplete="off"
+            placeholder="Nama (Opsional - boleh dikosongkan)"
+          />
+        </div>
+        <div class="rv-field">
+          <textarea
+            id="rvCommentText"
+            class="rv-textarea"
+            maxlength="500"
+            placeholder="Tulis kesan/saran Anda di sini..."
+          ></textarea>
+        </div>
+        <div class="rv-actions">
+          <button type="submit" id="btnSubmitReview" class="btn-rv-submit">
+            <span>📨</span>
+            <span>Kirim Ulasan</span>
+          </button>
+          <button type="button" id="btnViewReviews" onclick="openReviewsModal()" class="btn-rv-view staff-only hidden">
+            <span>👁️</span>
+            <span id="btnViewReviewsLabel">Lihat Isi Ulasan (0)</span>
+          </button>
+        </div>
+      </form>
+
+      <div id="rvFeedbackMsg" class="rv-status-msg hidden"></div>
+      <div id="rvSummaryText" class="rv-summary">Memuat ringkasan ulasan...</div>
+    </section>
   </main>
 
   <!-- FOOTER -->
@@ -624,7 +1098,7 @@
   <div id="berandaLoginModal" class="modal-overlay hidden">
     <div class="login-card" onclick="event.stopPropagation()">
       <h3 class="login-title">Login Petugas Beranda</h3>
-      <p class="login-sub">Akses Menu Rekapitulasi Pelayanan Resep</p>
+      <p class="login-sub">Akses Menu Petugas &amp; Kelola Ulasan Layanan</p>
       <form onsubmit="submitBerandaLogin(event)">
         <div class="form-group">
           <label class="form-label">Username</label>
@@ -643,6 +1117,47 @@
     </div>
   </div>
 
+  <!-- MODAL LIHAT & KELOLA ISI ULASAN (MODE PETUGAS) -->
+  <div id="reviewsListModal" class="modal-overlay hidden" onclick="closeReviewsModal(event)">
+    <div class="reviews-modal-card" onclick="event.stopPropagation()">
+      <div class="rm-header">
+        <div>
+          <h3 class="rm-header-title">Daftar Ulasan &amp; Rating Layanan</h3>
+          <div class="rm-header-sub">Mode Petugas • Kelola &amp; Edit Ulasan Pasien</div>
+        </div>
+        <button type="button" onclick="closeReviewsModal()" class="btn-rm-x" aria-label="Tutup">✕</button>
+      </div>
+
+      <div class="rm-body">
+        <div id="rmStatsBox" class="rm-stats-box"></div>
+
+        <div class="rm-filters">
+          <select id="rmSortSelect" class="rm-select" onchange="renderReviewsModalList()">
+            <option value="newest">Urutkan: Terbaru</option>
+            <option value="oldest">Urutkan: Terlama</option>
+            <option value="highest">Rating Tertinggi</option>
+            <option value="lowest">Rating Terendah</option>
+          </select>
+          <select id="rmStarFilter" class="rm-select" onchange="renderReviewsModalList()">
+            <option value="all">Filter: Semua Bintang</option>
+            <option value="5">★ 5 (Sangat Baik)</option>
+            <option value="4">★ 4 (Baik)</option>
+            <option value="3">★ 3 (Cukup)</option>
+            <option value="2">★ 2 (Kurang)</option>
+            <option value="1">★ 1 (Sangat Kurang)</option>
+          </select>
+        </div>
+
+        <div id="rmListContainer"></div>
+      </div>
+
+      <div class="rm-footer">
+        <span id="rmFooterCount" class="rm-footer-count">0 Ulasan</span>
+        <button type="button" onclick="closeReviewsModal()" class="btn-rm-close">Tutup / Kembali</button>
+      </div>
+    </div>
+  </div>
+
   <!-- MODAL PEMBERITAHUAN MODUL BELUM AKTIF -->
   <div id="infoModal" class="modal-overlay hidden" onclick="closeComingSoon(event)">
     <div class="modal-box" onclick="event.stopPropagation()">
@@ -657,6 +1172,7 @@
     const BASE_DB_URL = "https://antrianobatfarmasirsss-default-rtdb.asia-southeast1.firebasedatabase.app/depo_central_farmasi";
     const QUEUE_STATE_URL = BASE_DB_URL + "/queue_state.json";
     const REKAP_BASE_URL = BASE_DB_URL + "/rekap_resep";
+    const REVIEWS_BASE_URL = BASE_DB_URL + "/ulasan_layanan";
 
     const BERANDA_STAFF_KEY = "rsss_beranda_staff";
     const BERANDA_STAFF_USER = "Farmasi";
@@ -677,6 +1193,7 @@
       } else {
         badge.textContent = "PASIEN";
         badge.className = "mode-badge";
+        closeReviewsModal();
       }
     }
 
@@ -739,6 +1256,23 @@
       const m = parts.find(function(p) { return p.type === "month"; }).value;
       const d = parts.find(function(p) { return p.type === "day"; }).value;
       return y + "-" + m + "-" + d;
+    }
+
+    function getWitaTimestampText(dateObj) {
+      const dt = dateObj || new Date();
+      const datePart = dt.toLocaleDateString("id-ID", {
+        timeZone: "Asia/Makassar",
+        day: "2-digit",
+        month: "short",
+        year: "numeric"
+      });
+      const timePart = dt.toLocaleTimeString("id-ID", {
+        timeZone: "Asia/Makassar",
+        hour: "2-digit",
+        minute: "2-digit",
+        hour12: false
+      }).replace(/\./g, ":");
+      return datePart + ", " + timePart + " WITA";
     }
 
     function formatTanggalIndo(dateKey) {
@@ -866,8 +1400,332 @@
       loadTidakDapatByDate(dateInput.value);
     });
 
+    /* ================= LOGIKA ULASAN & RATING LAYANAN ================= */
+    const RATING_LABELS = {
+      1: "1★ — Sangat Kurang",
+      2: "2★ — Kurang",
+      3: "3★ — Cukup",
+      4: "4★ — Baik",
+      5: "5★ — Sangat Baik"
+    };
+
+    let selectedRating = 0;
+    let allReviewsList = [];
+    let editingReviewId = null;
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function selectReviewRating(val) {
+      selectedRating = val;
+      document.querySelectorAll("#rvStarRow .rv-star-btn").forEach(function(btn) {
+        const starVal = parseInt(btn.getAttribute("data-rating"), 10);
+        btn.classList.toggle("active", starVal <= val);
+      });
+      document.querySelectorAll(".rv-scale-item").forEach(function(item) {
+        const sc = parseInt(item.getAttribute("data-scale"), 10);
+        item.classList.toggle("selected", sc === val);
+      });
+      const hintEl = document.getElementById("rvSelectedLabel");
+      hintEl.textContent = val ? RATING_LABELS[val] : "Ketuk bintang untuk memberi rating";
+    }
+
+    function showReviewFeedback(msg, isError) {
+      const el = document.getElementById("rvFeedbackMsg");
+      el.textContent = msg;
+      el.className = "rv-status-msg " + (isError ? "err" : "ok");
+      el.classList.remove("hidden");
+      setTimeout(function() {
+        el.classList.add("hidden");
+      }, 4500);
+    }
+
+    async function submitPatientReview(e) {
+      e.preventDefault();
+      if (selectedRating < 1 || selectedRating > 5) {
+        showReviewFeedback("Silakan pilih rating bintang (1 sampai 5) terlebih dahulu.", true);
+        return;
+      }
+
+      const btn = document.getElementById("btnSubmitReview");
+      const rawName = document.getElementById("rvSenderName").value.trim();
+      const rawComment = document.getElementById("rvCommentText").value.trim();
+
+      const now = new Date();
+      const payload = {
+        rating: selectedRating,
+        nama: rawName || "Anonim",
+        ulasan: rawComment,
+        balasanPetugas: "",
+        tanggalKey: getWitaDateKey(now),
+        waktuTampil: getWitaTimestampText(now),
+        createdAt: now.getTime()
+      };
+
+      btn.disabled = true;
+      try {
+        const res = await fetch(REVIEWS_BASE_URL + ".json", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+
+        document.getElementById("rvSenderName").value = "";
+        document.getElementById("rvCommentText").value = "";
+        selectReviewRating(0);
+        showReviewFeedback("Terima kasih! Ulasan & rating Anda berhasil dikirim.", false);
+        await loadAllReviews();
+      } catch (err) {
+        showReviewFeedback("Gagal mengirim ulasan. Periksa koneksi internet Anda.", true);
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function loadAllReviews() {
+      const summaryEl = document.getElementById("rvSummaryText");
+      const viewBtnLabel = document.getElementById("btnViewReviewsLabel");
+      try {
+        const res = await fetch(REVIEWS_BASE_URL + ".json?t=" + Date.now());
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const data = await res.json();
+
+        const items = [];
+        if (data && typeof data === "object") {
+          Object.keys(data).forEach(function(key) {
+            const row = data[key];
+            if (row && typeof row === "object") {
+              items.push({
+                id: key,
+                rating: Math.min(5, Math.max(1, parseInt(row.rating, 10) || 5)),
+                nama: String(row.nama || "").trim() || "Anonim",
+                ulasan: String(row.ulasan || "").trim(),
+                balasanPetugas: String(row.balasanPetugas || "").trim(),
+                waktuTampil: String(row.waktuTampil || "-"),
+                createdAt: Number(row.createdAt) || 0
+              });
+            }
+          });
+        }
+
+        items.sort(function(a, b) { return b.createdAt - a.createdAt; });
+        allReviewsList = items;
+
+        const total = items.length;
+        if (viewBtnLabel) {
+          viewBtnLabel.textContent = "Lihat Isi Ulasan (" + total + ")";
+        }
+
+        if (total === 0) {
+          summaryEl.textContent = "Belum ada ulasan masuk. Jadilah yang pertama memberi penilaian!";
+        } else {
+          const sum = items.reduce(function(acc, cur) { return acc + cur.rating; }, 0);
+          const avg = (sum / total).toFixed(1);
+          summaryEl.textContent = "Rata-rata: " + avg + " / 5 (" + total + " Ulasan)";
+        }
+
+        if (!document.getElementById("reviewsListModal").classList.contains("hidden") && editingReviewId === null) {
+          renderReviewsModalList();
+        }
+      } catch (err) {
+        summaryEl.textContent = "Rata-rata ulasan belum dapat dimuat.";
+      }
+    }
+
+    function openReviewsModal() {
+      if (!isBerandaStaff) return;
+      editingReviewId = null;
+      document.getElementById("reviewsListModal").classList.remove("hidden");
+      renderReviewsModalList();
+      loadAllReviews();
+    }
+
+    function closeReviewsModal() {
+      editingReviewId = null;
+      document.getElementById("reviewsListModal").classList.add("hidden");
+    }
+
+    function renderStarString(rating) {
+      let s = "";
+      for (let i = 1; i <= 5; i++) {
+        s += i <= rating ? "★" : "☆";
+      }
+      return s;
+    }
+
+    function renderReviewsModalList() {
+      const statsEl = document.getElementById("rmStatsBox");
+      const listEl = document.getElementById("rmListContainer");
+      const footerEl = document.getElementById("rmFooterCount");
+      const sortMode = document.getElementById("rmSortSelect").value;
+      const starFilter = document.getElementById("rmStarFilter").value;
+
+      const totalAll = allReviewsList.length;
+      const counts = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 };
+      let sum = 0;
+      allReviewsList.forEach(function(item) {
+        counts[item.rating] = (counts[item.rating] || 0) + 1;
+        sum += item.rating;
+      });
+      const avgText = totalAll > 0 ? (sum / totalAll).toFixed(1) : "0.0";
+
+      statsEl.innerHTML =
+        '<div>' +
+          '<div style="display:flex;align-items:center;gap:8px;">' +
+            '<span class="rm-avg-num">' + avgText + '</span>' +
+            '<span class="rm-avg-stars">' + renderStarString(Math.round(Number(avgText))) + '</span>' +
+          '</div>' +
+          '<div class="rm-avg-count">Berdasarkan ' + totalAll + ' Ulasan</div>' +
+        '</div>' +
+        '<div class="rm-breakdown">' +
+          '<span class="rm-pill">★5 (' + counts[5] + ')</span>' +
+          '<span class="rm-pill">★4 (' + counts[4] + ')</span>' +
+          '<span class="rm-pill">★3 (' + counts[3] + ')</span>' +
+          '<span class="rm-pill">★2 (' + counts[2] + ')</span>' +
+          '<span class="rm-pill">★1 (' + counts[1] + ')</span>' +
+        '</div>';
+
+      let filtered = allReviewsList.slice();
+      if (starFilter !== "all") {
+        const targetStar = parseInt(starFilter, 10);
+        filtered = filtered.filter(function(item) { return item.rating === targetStar; });
+      }
+
+      filtered.sort(function(a, b) {
+        if (sortMode === "oldest") return a.createdAt - b.createdAt;
+        if (sortMode === "highest") return (b.rating - a.rating) || (b.createdAt - a.createdAt);
+        if (sortMode === "lowest") return (a.rating - b.rating) || (b.createdAt - a.createdAt);
+        return b.createdAt - a.createdAt;
+      });
+
+      footerEl.textContent = filtered.length + " dari " + totalAll + " Ulasan Pasien";
+
+      if (filtered.length === 0) {
+        listEl.innerHTML = '<div class="rm-item" style="text-align:center;color:#64748b;font-size:13px;">Belum ada ulasan pada filter ini.</div>';
+        return;
+      }
+
+      listEl.innerHTML = filtered.map(function(item) {
+        const isEditing = editingReviewId === item.id;
+        const safeName = escapeHtml(item.nama);
+        const safeTime = escapeHtml(item.waktuTampil);
+        const safeUlasan = escapeHtml(item.ulasan);
+        const safeBalasan = escapeHtml(item.balasanPetugas);
+
+        let editSection = "";
+        if (isEditing) {
+          editSection =
+            '<div class="rm-edit-form">' +
+              '<div>' +
+                '<label class="rm-edit-label">Edit Nama Pengirim:</label>' +
+                '<input type="text" id="editRvName_' + item.id + '" class="rv-input" value="' + safeName + '" />' +
+              '</div>' +
+              '<div>' +
+                '<label class="rm-edit-label">Edit Isi Ulasan:</label>' +
+                '<textarea id="editRvText_' + item.id + '" class="rv-textarea" style="min-height:64px;">' + safeUlasan + '</textarea>' +
+              '</div>' +
+              '<div>' +
+                '<label class="rm-edit-label">Balasan / Catatan Petugas Farmasi:</label>' +
+                '<textarea id="editRvReply_' + item.id + '" class="rv-textarea" style="min-height:60px;" placeholder="Tulis balasan petugas untuk pasien...">' + safeBalasan + '</textarea>' +
+              '</div>' +
+              '<div class="rm-item-actions">' +
+                '<button type="button" class="btn-modal-cancel" style="flex:0 0 auto;padding:7px 14px;" onclick="cancelEditReview()">Batal</button>' +
+                '<button type="button" class="btn-modal-ok" style="flex:0 0 auto;padding:7px 14px;" onclick="saveEditedReview(\'' + item.id + '\')">Simpan Perubahan</button>' +
+              '</div>' +
+            '</div>';
+        }
+
+        return (
+          '<div class="rm-item">' +
+            '<div class="rm-item-top">' +
+              '<div>' +
+                '<div class="rm-sender">' + safeName + '</div>' +
+                '<div class="rm-date">' + safeTime + '</div>' +
+              '</div>' +
+              '<div class="rm-item-stars" title="' + item.rating + ' Bintang">' + renderStarString(item.rating) + '</div>' +
+            '</div>' +
+            (item.ulasan
+              ? '<p class="rm-comment">' + safeUlasan + '</p>'
+              : '<p class="rm-comment empty-note">(Hanya memberikan rating bintang tanpa komentar teks)</p>') +
+            (item.balasanPetugas && !isEditing
+              ? '<div class="rm-reply-box"><span class="rm-reply-label">Balasan Petugas:</span>' + safeBalasan + '</div>'
+              : '') +
+            (!isEditing
+              ? '<div class="rm-item-actions">' +
+                  '<button type="button" class="btn-rm-edit" onclick="startEditReview(\'' + item.id + '\')">✏️ Edit / Balas</button>' +
+                  '<button type="button" class="btn-rm-del" onclick="deleteReviewItem(\'' + item.id + '\')">🗑️ Hapus</button>' +
+                '</div>'
+              : '') +
+            editSection +
+          '</div>'
+        );
+      }).join("");
+    }
+
+    function startEditReview(id) {
+      editingReviewId = id;
+      renderReviewsModalList();
+    }
+
+    function cancelEditReview() {
+      editingReviewId = null;
+      renderReviewsModalList();
+    }
+
+    async function saveEditedReview(id) {
+      const nameEl = document.getElementById("editRvName_" + id);
+      const textEl = document.getElementById("editRvText_" + id);
+      const replyEl = document.getElementById("editRvReply_" + id);
+      if (!nameEl || !textEl || !replyEl) return;
+
+      const updatedPayload = {
+        nama: nameEl.value.trim() || "Anonim",
+        ulasan: textEl.value.trim(),
+        balasanPetugas: replyEl.value.trim()
+      };
+
+      try {
+        const res = await fetch(REVIEWS_BASE_URL + "/" + encodeURIComponent(id) + ".json", {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(updatedPayload)
+        });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        editingReviewId = null;
+        await loadAllReviews();
+        renderReviewsModalList();
+      } catch (err) {
+        alert("Gagal menyimpan perubahan ulasan. Periksa koneksi internet Anda.");
+      }
+    }
+
+    async function deleteReviewItem(id) {
+      if (!confirm("Hapus ulasan ini secara permanen?")) return;
+      try {
+        const res = await fetch(REVIEWS_BASE_URL + "/" + encodeURIComponent(id) + ".json", {
+          method: "DELETE"
+        });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        if (editingReviewId === id) editingReviewId = null;
+        await loadAllReviews();
+        renderReviewsModalList();
+      } catch (err) {
+        alert("Gagal menghapus ulasan. Periksa koneksi internet Anda.");
+      }
+    }
+
+    /* INISIALISASI HALAMAN */
     renderBerandaStaffUI();
     loadTidakDapatByDate(dateInput.value);
+    loadAllReviews();
+
     setInterval(function() {
       const currentToday = getWitaDateKey();
       if (dateInput.value === activeTodayKey && currentToday !== activeTodayKey) {
@@ -877,6 +1735,7 @@
       if (dateInput.value === currentToday) {
         loadTidakDapatByDate(currentToday);
       }
+      loadAllReviews();
     }, 5000);
 
     function openComingSoon(title, desc) {
