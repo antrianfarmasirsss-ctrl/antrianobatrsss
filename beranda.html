@@ -21,58 +21,32 @@
     }
     .hidden { display: none !important; }
 
-    /* HEADER */
+    /* HEADER: FOTO GEDUNG RSUD FULL-WIDTH TANPA JUDUL & LOGO KIRI */
     .portal-header {
+      position: relative;
       background-color: #064e3b;
+      background-image: linear-gradient(180deg, rgba(2, 44, 34, 0.55) 0%, rgba(2, 44, 34, 0.12) 50%, rgba(2, 44, 34, 0) 100%),
+                        url('rsud-suriansyah.jpg');
+      background-size: cover;
+      background-position: center 35%;
+      background-repeat: no-repeat;
+      min-height: 155px;
       color: #ffffff;
-      padding: 14px 20px;
+      padding: 12px 16px;
       display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.14);
+      align-items: flex-start;
+      justify-content: flex-end;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.16);
       flex-shrink: 0;
-    }
-    .header-brand {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      cursor: pointer;
-      user-select: none;
-    }
-    .brand-icon {
-      width: 44px;
-      height: 44px;
-      border-radius: 12px;
-      background-color: #ffffff;
-      color: #064e3b;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 24px;
-      font-weight: 900;
-      flex-shrink: 0;
-      box-shadow: 0 2px 4px rgba(0,0,0,0.15);
-    }
-    .header-title {
-      margin: 0;
-      font-size: 16px;
-      font-weight: 800;
-      line-height: 1.25;
-      letter-spacing: -0.01em;
-    }
-    .header-sub {
-      font-size: 12px;
-      color: #a7f3d0;
-      margin-top: 2px;
-      font-weight: 500;
     }
     .header-right {
       display: flex;
-      align-items: center;
-      gap: 10px;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 6px;
       flex-shrink: 0;
-      margin-left: auto;
+      text-align: right;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.85);
     }
     .header-clock {
       text-align: right;
@@ -83,21 +57,25 @@
       font-weight: 800;
       color: #ffffff;
       font-variant-numeric: tabular-nums;
+      line-height: 1.15;
     }
     .clock-date {
-      font-size: 11px;
-      color: #a7f3d0;
+      font-size: 11.5px;
+      color: #e2fbf0;
       margin-top: 2px;
+      font-weight: 600;
     }
     .mode-badge {
       font-size: 10px;
       font-weight: 800;
-      padding: 4px 10px;
+      padding: 3px 10px;
       border-radius: 999px;
-      background-color: #065f46;
+      background-color: rgba(6, 95, 70, 0.9);
       color: #d1fae5;
       border: 1px solid #34d399;
       white-space: nowrap;
+      text-shadow: none;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
     }
     .mode-badge.staff {
       background-color: #fbbf24;
@@ -138,23 +116,31 @@
       width: 100%;
       max-width: 1100px;
       margin: 0 auto;
-      padding: 20px 16px;
+      padding: 18px 16px 20px 16px;
       display: flex;
       flex-direction: column;
       justify-content: center;
     }
+    /* AREA TRIGGER LOGIN PETUGAS BERANDA (KETUK 5X) */
     .welcome-banner {
       text-align: center;
-      margin-bottom: 20px;
+      margin-bottom: 18px;
+      cursor: pointer;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .welcome-banner:active {
+      opacity: 0.8;
     }
     .welcome-title {
       margin: 0;
-      font-size: 20px;
+      font-size: 19px;
       font-weight: 800;
       color: #064e3b;
+      line-height: 1.3;
     }
     .welcome-desc {
-      margin: 4px 0 0 0;
+      margin: 5px 0 0 0;
       font-size: 13px;
       color: #64748b;
     }
@@ -256,7 +242,7 @@
       flex-shrink: 0;
     }
 
-    /* KARTU PENGUMUMAN: NO ANTRIAN YANG TIDAK MENDAPATKAN RESEP OBAT DARI POLI (LATAR AMBER LEMBUT) */
+    /* KARTU PENGUMUMAN: NO ANTRIAN YANG TIDAK MENDAPATKAN RESEP OBAT DARI POLI */
     .tidak-dapat-card {
       margin-top: 20px;
       background-color: #fffbeb;
@@ -396,7 +382,7 @@
       margin-top: 2px;
     }
 
-    /* KARTU ULASAN & RATING LAYANAN FARMASI (LATAR PUTIH BERSIH) */
+    /* KARTU ULASAN & RATING LAYANAN FARMASI */
     .review-card {
       margin-top: 20px;
       background-color: #ffffff;
@@ -913,11 +899,12 @@
 
     /* RESPONSIF TABLET & KOMPUTER (>= 640px) */
     @media (min-width: 640px) {
-      .portal-header { padding: 16px 28px; }
-      .header-title { font-size: 20px; }
-      .header-sub { font-size: 13px; }
+      .portal-header {
+        min-height: 210px;
+        padding: 16px 28px;
+      }
       .clock-time { font-size: 22px; }
-      .clock-date { font-size: 12px; }
+      .clock-date { font-size: 13px; }
       .mode-badge { font-size: 11px; }
       .welcome-title { font-size: 24px; }
       .welcome-desc { font-size: 14px; }
@@ -946,7 +933,9 @@
 
     /* RESPONSIF LAYAR BESAR / TV (>= 1024px) */
     @media (min-width: 1024px) {
-      .header-title { font-size: 24px; }
+      .portal-header {
+        min-height: 260px;
+      }
       .clock-time { font-size: 26px; }
       .welcome-title { font-size: 28px; }
       .menu-card {
@@ -961,15 +950,8 @@
 </head>
 <body>
 
-  <!-- HEADER (KETUK 5X UNTUK LOGIN PETUGAS BERANDA) -->
+  <!-- HEADER: HANYA FOTO GEDUNG RSUD + JAM, TANGGAL, BADGE DI POJOK KANAN ATAS -->
   <header class="portal-header">
-    <div id="berandaHeaderTrigger" class="header-brand" title="Ketuk 5x untuk mode petugas">
-      <div class="brand-icon">🏥</div>
-      <div>
-        <h1 class="header-title">Farmasi RSUD Sultan Suriansyah Banjarmasin</h1>
-        <div class="header-sub">Depo Central Farmasi • Portal Layanan Terpadu</div>
-      </div>
-    </div>
     <div class="header-right">
       <div class="header-clock">
         <div id="clockTime" class="clock-time">--:--:--</div>
@@ -981,8 +963,9 @@
 
   <!-- MAIN CONTENT -->
   <main class="portal-main">
-    <div class="welcome-banner">
-      <h2 class="welcome-title">Selamat Datang di Portal Layanan Farmasi</h2>
+    <!-- TULISAN SAMBUTAN (KETUK 5X UNTUK LOGIN PETUGAS BERANDA) -->
+    <div id="welcomeTrigger" class="welcome-banner" title="Ketuk 5x untuk mode petugas">
+      <h2 class="welcome-title">Selamat Datang di Portal Layanan Farmasi RSUD Sultan Suriansyah Banjarmasin</h2>
       <p class="welcome-desc">Silakan pilih menu layanan di bawah ini</p>
     </div>
 
@@ -1278,19 +1261,23 @@
       renderBerandaStaffUI();
     }
 
-    document.getElementById("berandaHeaderTrigger").addEventListener("click", function() {
-      if (isBerandaStaff) return;
-      berandaTapCount++;
-      clearTimeout(berandaTapTimer);
-      if (berandaTapCount >= 5) {
-        berandaTapCount = 0;
-        openBerandaLoginModal();
-      } else {
-        berandaTapTimer = setTimeout(function() {
+    /* TRIGGER LOGIN PETUGAS BERANDA: KETUK 5X DI TULISAN SAMBUTAN */
+    const welcomeTrigger = document.getElementById("welcomeTrigger");
+    if (welcomeTrigger) {
+      welcomeTrigger.addEventListener("click", function() {
+        if (isBerandaStaff) return;
+        berandaTapCount++;
+        clearTimeout(berandaTapTimer);
+        if (berandaTapCount >= 5) {
           berandaTapCount = 0;
-        }, 2000);
-      }
-    });
+          openBerandaLoginModal();
+        } else {
+          berandaTapTimer = setTimeout(function() {
+            berandaTapCount = 0;
+          }, 2000);
+        }
+      });
+    }
 
     function getWitaDateKey(dateObj) {
       const parts = new Intl.DateTimeFormat("en-CA", {
