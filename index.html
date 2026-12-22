@@ -462,7 +462,7 @@
     .btn-modal-cancel { flex: 1; background-color: #e2e8f0; color: #334155; font-weight: 700; font-size: 12px; padding: 10px; border-radius: 8px; margin-right: 8px; }
     .btn-modal-ok { flex: 1; background-color: #065f46; color: #ffffff; font-weight: 700; font-size: 12px; padding: 10px; border-radius: 8px; }
     .btn-wa-save { flex: 1.4; background-color: #059669; color: #ffffff; font-weight: 800; font-size: 12px; padding: 10px; border-radius: 8px; }
-    .qr-big-box { padding: 12px; background-color: #ffffff; border: 2px solid #065f46; border-radius: 12px; display: inline-flex; align-items: center; justify-content: center; }
+    .qr-big-box { padding: 12px; background-color: #ffffff; border: 2px solid #064e3b; border-radius: 12px; display: inline-flex; align-items: center; justify-content: center; }
     .qr-url-lbl { font-size: 12px; font-weight: 800; color: #064e3b; word-break: break-all; margin: 10px 0 12px 0; }
 
     /* KHUSUS TAMPILAN HP (< 640px): FIT 1 LAYAR PENUH & NOMOR ANTRIAN DIPERBESAR */
@@ -838,8 +838,21 @@
     let isStaff = localStorage.getItem("rsss_farmasi_staff") === "true";
     let isRollingOverDate = false;
 
+    function sanitizeQueueToken(raw) {
+      return String(raw || "")
+        .replace(/[\\\/\r\n\t]+/g, "")
+        .replace(/[^A-Za-z0-9_-]/g, "")
+        .trim()
+        .toUpperCase();
+    }
+
+    function normalizeTokenArray(arr) {
+      if (!Array.isArray(arr)) return [];
+      return arr.map(sanitizeQueueToken).filter(Boolean);
+    }
+
     function sanitizeTokenKey(token) {
-      return String(token || "").trim().toUpperCase().replace(/[.#$/\[\]]/g, "_");
+      return sanitizeQueueToken(token).replace(/[.#$\[\]]/g, "_");
     }
 
     function normalizeWaPhone62(rawPhone) {
@@ -879,8 +892,8 @@
           Object.keys(data).forEach(function(k) {
             const entry = data[k];
             if (entry && (entry.statusWa === "Terkirim" || entry.sentAt)) {
-              const qToken = String(entry.noAntrian || k).toUpperCase();
-              map[qToken] = entry;
+              const qToken = sanitizeQueueToken(entry.noAntrian || k);
+              if (qToken) map[qToken] = entry;
             }
           });
         }
@@ -896,7 +909,8 @@
     async function openWaConfirmModal(token) {
       if (!isStaff || !token) return;
       await ensureTodayBeforeAction();
-      activeWaQueueToken = String(token).toUpperCase();
+      activeWaQueueToken = sanitizeQueueToken(token);
+      if (!activeWaQueueToken) return;
       const todayKey = state.activeDate || getWitaTodayKey();
       const safeKey = sanitizeTokenKey(activeWaQueueToken);
 
@@ -1036,22 +1050,22 @@
         const res = await fetch(targetUrl + "?t=" + Date.now());
         const existing = (res.ok ? await res.json() : null) || {};
 
-        let rList = Array.isArray(existing.racikanList) ? existing.racikanList.slice() : [];
-        let tList = Array.isArray(existing.tidakDapatList) ? existing.tidakDapatList.slice() : [];
+        let rList = normalizeTokenArray(existing.racikanList);
+        let tList = normalizeTokenArray(existing.tidakDapatList);
 
         if (Array.isArray(opts.addRacikan) && opts.addRacikan.length > 0) {
-          rList = sortQueueTokens(rList.concat(opts.addRacikan));
+          rList = sortQueueTokens(rList.concat(normalizeTokenArray(opts.addRacikan)));
         }
         if (Array.isArray(opts.removeRacikan) && opts.removeRacikan.length > 0) {
-          const remSet = new Set(opts.removeRacikan);
+          const remSet = new Set(normalizeTokenArray(opts.removeRacikan));
           rList = rList.filter(function(x) { return !remSet.has(x); });
         }
 
         if (Array.isArray(opts.addTidak) && opts.addTidak.length > 0) {
-          tList = sortQueueTokens(tList.concat(opts.addTidak));
+          tList = sortQueueTokens(tList.concat(normalizeTokenArray(opts.addTidak)));
         }
         if (Array.isArray(opts.removeTidak) && opts.removeTidak.length > 0) {
-          const remSetT = new Set(opts.removeTidak);
+          const remSetT = new Set(normalizeTokenArray(opts.removeTidak));
           tList = tList.filter(function(x) { return !remSetT.has(x); });
         }
 
@@ -1084,17 +1098,19 @@
       isRollingOverDate = true;
       try {
         if (prevData && prevDateKey) {
+          const prevDiracik = normalizeTokenArray(prevData.diracik);
+          const prevTidak = normalizeTokenArray(prevData.tidakDapat);
           const hasData = (Number(prevData.A) || 0) > 0 ||
                           (Number(prevData.B) || 0) > 0 ||
                           (Number(prevData.C) || 0) > 0 ||
-                          (Array.isArray(prevData.diracik) && prevData.diracik.length > 0) ||
-                          (Array.isArray(prevData.tidakDapat) && prevData.tidakDapat.length > 0);
+                          prevDiracik.length > 0 ||
+                          prevTidak.length > 0;
           if (hasData) {
             await recordDailyRekap({
               targetDate: prevDateKey,
               snapshot: prevData,
-              addRacikan: Array.isArray(prevData.diracik) ? prevData.diracik : [],
-              addTidak: Array.isArray(prevData.tidakDapat) ? prevData.tidakDapat : []
+              addRacikan: prevDiracik,
+              addTidak: prevTidak
             });
           }
         }
@@ -1225,7 +1241,8 @@
 
     function sortQueueTokens(list) {
       const order = { A: 1, C: 2, B: 3 };
-      return Array.from(new Set(list)).sort(function(a, b) {
+      const clean = normalizeTokenArray(list);
+      return Array.from(new Set(clean)).sort(function(a, b) {
         const mA = a.match(/^([ACB])(\d+)(.*)$/i);
         const mB = b.match(/^([ACB])(\d+)(.*)$/i);
         const rA = mA ? (order[mA[1].toUpperCase()] || 99) : 99;
@@ -1398,6 +1415,31 @@
       requestAnimationFrame(adjustDynamicLayout);
     }
 
+    function bindListDelegation(listId, key) {
+      const box = document.getElementById(listId);
+      if (!box) return;
+      box.addEventListener("click", function(ev) {
+        if (!isStaff) return;
+        const delBtn = ev.target.closest("[data-action='delete']");
+        if (delBtn && box.contains(delBtn)) {
+          ev.stopPropagation();
+          const tok = decodeURIComponent(delBtn.getAttribute("data-token") || "");
+          if (tok) removeToken(key, tok);
+          return;
+        }
+        const tokenBtn = ev.target.closest("[data-action='token']");
+        if (tokenBtn && box.contains(tokenBtn)) {
+          const tok = decodeURIComponent(tokenBtn.getAttribute("data-token") || "");
+          if (!tok) return;
+          if (key === "tidakDapat") {
+            openWaConfirmModal(tok);
+          } else {
+            removeToken(key, tok);
+          }
+        }
+      });
+    }
+
     function renderList(id, items, key, emptyMsg) {
       const box = document.getElementById(id);
       const sorted = sortQueueTokens(items);
@@ -1407,22 +1449,22 @@
       }
       box.innerHTML = sorted.map(function(t) {
         const cls = getBadgeColor(t);
-        const safeTokenJs = t.replace(/'/g, "\\'");
+        const enc = encodeURIComponent(t);
         if (isStaff && key === "tidakDapat") {
-          const isSent = !!waConfirmedTokens[String(t).toUpperCase()];
+          const isSent = !!waConfirmedTokens[t];
           const checkBadge = isSent ? '<span class="tidak-check-mini" title="Sudah dikirim WA">✓</span>' : "";
           return (
             '<div class="tidak-chip-wrap">' +
               checkBadge +
-              '<button type="button" onclick="openWaConfirmModal(\'' + safeTokenJs + '\')" class="token-btn tidak-token-btn ' + cls + '" title="Ketuk untuk konfirmasi WA">' +
+              '<button type="button" data-action="token" data-token="' + enc + '" class="token-btn tidak-token-btn ' + cls + '" title="Ketuk untuk konfirmasi WA">' +
                 '<span>' + t + '</span>' +
-                '<span role="button" tabindex="0" onclick="event.stopPropagation(); removeToken(\'tidakDapat\', \'' + safeTokenJs + '\')" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();event.stopPropagation();removeToken(\'tidakDapat\', \'' + safeTokenJs + '\');}" class="tidak-del-x" title="Hapus nomor">✕</span>' +
+                '<span role="button" tabindex="0" data-action="delete" data-token="' + enc + '" class="tidak-del-x" title="Hapus nomor">✕</span>' +
               '</button>' +
             '</div>'
           );
         }
         if (isStaff) {
-          return '<button onclick="removeToken(\'' + key + '\', \'' + safeTokenJs + '\')" class="token-btn ' + cls + '"><span>' + t + '</span><span class="token-x">✕</span></button>';
+          return '<button type="button" data-action="token" data-token="' + enc + '" class="token-btn ' + cls + '"><span>' + t + '</span><span class="token-x">✕</span></button>';
         }
         return '<span class="token-badge ' + cls + '">' + t + '</span>';
       }).join("");
@@ -1455,9 +1497,9 @@
             A: Number(data.A) || 0,
             B: Number(data.B) || 0,
             C: Number(data.C) || 0,
-            diracik: Array.isArray(data.diracik) ? data.diracik : [],
-            konfirmasi: Array.isArray(data.konfirmasi) ? data.konfirmasi : [],
-            tidakDapat: Array.isArray(data.tidakDapat) ? data.tidakDapat : []
+            diracik: sortQueueTokens(data.diracik),
+            konfirmasi: sortQueueTokens(data.konfirmasi),
+            tidakDapat: sortQueueTokens(data.tidakDapat)
           };
           const newStr = JSON.stringify(newState);
           if (newStr !== lastStateStr) {
@@ -1525,15 +1567,16 @@
       const inp = document.getElementById(inputMap[key]);
       const raw = inp.value.trim().toUpperCase();
       if (!raw) return;
-      const tokens = raw.split(/[\s,;]+/).filter(Boolean);
+      const tokens = raw.split(/[\s,;]+/).map(sanitizeQueueToken).filter(Boolean);
       if (tokens.length === 0) return;
 
-      const existingSet = new Set(state[key] || []);
+      const currentClean = normalizeTokenArray(state[key] || []);
+      const existingSet = new Set(currentClean);
       const newlyAdded = tokens.filter(function(t) { return !existingSet.has(t); });
 
-      historyStack[key].push([...(state[key] || [])]);
+      historyStack[key].push(currentClean.slice());
       addedHistoryStack[key].push(newlyAdded);
-      state[key] = sortQueueTokens([...(state[key] || []), ...tokens]);
+      state[key] = sortQueueTokens(currentClean.concat(tokens));
       inp.value = "";
       renderUI();
       saveToFirebase();
@@ -1547,16 +1590,20 @@
 
     function removeToken(key, token) {
       if (!isStaff) return;
-      historyStack[key].push([...(state[key] || [])]);
+      const targetClean = sanitizeQueueToken(token);
+      const currentClean = normalizeTokenArray(state[key] || []);
+      historyStack[key].push(currentClean.slice());
       addedHistoryStack[key].push([]);
-      state[key] = (state[key] || []).filter(function(i) { return i !== token; });
+      state[key] = currentClean.filter(function(i) {
+        return i !== token && sanitizeQueueToken(i) !== targetClean;
+      });
       renderUI();
       saveToFirebase();
     }
 
     function undoLast(key) {
       if (!isStaff || historyStack[key].length === 0) return;
-      state[key] = historyStack[key].pop();
+      state[key] = normalizeTokenArray(historyStack[key].pop());
       const undoneAdded = addedHistoryStack[key].pop() || [];
       renderUI();
       saveToFirebase();
@@ -1577,9 +1624,9 @@
           A: state.A || 0,
           B: state.B || 0,
           C: state.C || 0,
-          diracik: [...(state.diracik || [])],
-          konfirmasi: [...(state.konfirmasi || [])],
-          tidakDapat: [...(state.tidakDapat || [])]
+          diracik: normalizeTokenArray(state.diracik),
+          konfirmasi: normalizeTokenArray(state.konfirmasi),
+          tidakDapat: normalizeTokenArray(state.tidakDapat)
         };
         resetBackup = snapshot;
 
@@ -1613,9 +1660,9 @@
           A: resetBackup.A,
           B: resetBackup.B,
           C: resetBackup.C,
-          diracik: [...resetBackup.diracik],
-          konfirmasi: [...resetBackup.konfirmasi],
-          tidakDapat: [...resetBackup.tidakDapat]
+          diracik: normalizeTokenArray(resetBackup.diracik),
+          konfirmasi: normalizeTokenArray(resetBackup.konfirmasi),
+          tidakDapat: normalizeTokenArray(resetBackup.tidakDapat)
         };
         resetBackup = null;
         renderUI();
@@ -1646,6 +1693,10 @@
     }
 
     function closeQrModal() { document.getElementById("qrModal").classList.add("hidden"); }
+
+    bindListDelegation("listDiracik", "diracik");
+    bindListDelegation("listKonfirmasi", "konfirmasi");
+    bindListDelegation("listTidakDapat", "tidakDapat");
 
     window.addEventListener("resize", adjustDynamicLayout);
     renderUI();
